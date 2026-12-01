@@ -1,0 +1,78 @@
+const assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+(async()=>{
+ let db;
+ try{
+ const fixture=await require("./fixture.cjs").createFixture();db=fixture.db;const {users,old}=fixture;
+ const as=async who=>{await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[users[who]||'']);await db.exec(`set role ${who==='anon'?'anon':'authenticated'}`);};
+ const createBook=async(type,visibility)=> (await db.query('insert into finance_books(admin_id,name,book_type,visibility) values ($1,$2,$3,$4) returning id',[users.a,`${type}-${visibility}`,type,visibility])).rows[0].id;
+ await as('a');const book=await createBook('personal','private');const publicBook=await createBook('personal','public');const other=await createBook('personal','private');
+ const call=async(action,data={},request=randomUUID(),bookId=book)=>(await db.query('select finance_personal_mutate($1,$2,$3::jsonb,$4) as result',[bookId,action,JSON.stringify(data),request])).rows[0].result;
+ const snap=async(bookId=book)=>(await db.query('select finance_personal_snapshot($1) as result',[bookId])).rows[0].result;
+ const rejected=async(fn)=>{let rejected=false;try{await fn()}catch{rejected=true}assert.ok(rejected,'Operation should have been rejected');};
+ const bank=(await call('account',{name:'Bank',account_type:'bank',opening_balance:1000})).id;
+ const wallet=(await call('account',{name:'Cash',account_type:'cash',opening_balance:500})).id;
+ await call('account',{name:'Card',account_type:'credit_card',opening_balance:0,credit_limit:5000});
+ assert.equal((await snap()).total_money,1500);
+ const debt=(await call('debt',{name:'Credit',opening_balance:2000})).id;
+ const payment=(await call('payment',{account_id:bank,debt_id:debt,principal_amount:200,interest_amount:30,fees_amount:10,concept:'Payment'})).id;
+ assert.equal((await snap()).total_money,1260);assert.equal((await snap()).total_debt,1800);
+ await call('transaction',{account_id:bank,to_account_id:wallet,kind:'transfer',amount:100,concept:'Transfer'});
+ assert.equal((await snap()).total_money,1260);
+ const planned=(await call('payment',{account_id:bank,debt_id:debt,principal_amount:500,status:'planned',operation_date:'2099-01-01',concept:'Scheduled'})).id;
+ assert.equal((await snap()).total_money,1260);assert.equal((await snap()).total_debt,1800);
+ await call('confirm',{id:planned});assert.equal((await snap()).total_money,760);assert.equal((await snap()).total_debt,1300);
+ await call('reverse',{id:planned,reason:'Correction'});assert.equal((await snap()).total_money,1260);assert.equal((await snap()).total_debt,1800);
+ const same=randomUUID();const income={account_id:bank,kind:'income',amount:.1,concept:'Decimals'};
+ await call('transaction',income,same);await call('transaction',income,same);
+ await call('transaction',{...income,amount:.2});assert.equal((await snap()).total_money,1260.3);
+ await rejected(()=>call('transaction',{...income,amount:1},same));
+ await rejected(()=>call('payment',{account_id:bank,debt_id:debt,principal_amount:1801,concept:'Too much'}));
+ await rejected(()=>call('transaction',{...income,amount:0}));
+ await rejected(()=>call('transaction',{...income,amount:-1}));
+ await rejected(()=>call('transaction',{...income,amount:'NaN'}));
+ await rejected(()=>call('account',{name:'Invalid',account_type:'bank',opening_balance:'Infinity'}));
+ await rejected(()=>call('transaction',{...income,operation_date:'2099-01-01'}));
+ const foreign=(await call('account',{name:'Other book',account_type:'bank'},randomUUID(),other)).id;
+ await rejected(()=>call('transaction',{...income,account_id:foreign}));
+ await rejected(()=>call('transaction',{...income,kind:'transfer',to_account_id:foreign}));
+ await rejected(()=>call('debt_adjustment',{debt_id:debt,amount:-1801,reason:'Invalid'}));
+ await call('debt_adjustment',{debt_id:debt,amount:50,reason:'Statement charge'});assert.equal((await snap()).total_debt,1850);
+ await call('debt_adjustment',{debt_id:debt,amount:100,component:'interest',reason:'Unpaid statement interest'});assert.equal((await snap()).total_debt,1950);
+ const interestPayment=(await call('payment',{account_id:bank,debt_id:debt,principal_amount:0,interest_amount:100,concept:'Pay accrued interest'})).id;
+ assert.equal((await snap()).total_debt,1850);assert.equal((await snap()).total_money,1160.3);
+ await call('reverse',{id:interestPayment,reason:'Undo interest payment'});assert.equal((await snap()).total_debt,1950);assert.equal((await snap()).total_money,1260.3);
+ await call('debt_adjustment',{debt_id:debt,amount:-100,component:'interest',reason:'Correction of statement interest'});assert.equal((await snap()).total_debt,1850);
+ await db.query('select replace_finance_book_shares($1,$2)',[old,[users.b]]);
+ await rejected(()=>db.query('select replace_finance_book_shares($1,$2)',[old,[users.client]]));
+ assert.equal((await db.query('select count(*)::int as n from finance_book_shares where book_id=$1',[old])).rows[0].n,1);
+ await rejected(()=>db.query('select replace_finance_book_shares($1,$2)',[book,[users.b]]));
+ await call('reminder',{title:'Payment date',due_date:'2099-01-01'});
+ const goal=(await call('goal',{name:'Emergency',target_amount:500,saved_amount:100})).id;
+ await call('goal_progress',{id:goal,saved_amount:200});assert.equal((await snap()).total_money,1260.3);
+ await call('budget',{month_key:'2026-12',category:'Food',amount:300});assert.equal((await snap()).total_money,1260.3);
+ await rejected(()=>db.query("insert into finance_personal_transactions(book_id,account_id,kind,amount,concept) values($1,$2,'income',999,'Direct bypass')",[book,bank]));
+ await rejected(()=>db.query('update finance_books set admin_id=$1 where id=$2',[users.b,book]));
+ await rejected(()=>db.query("update finance_books set currency='USD' where id=$1",[book]));
+ const business=await createBook('business','private');
+ const businessEntry=(await db.query("insert into finance_incomes(admin_id,book_id,concept,amount) values($1,$2,'Private business entry',42) returning id",[users.a,business])).rows[0].id;
+ await db.query("insert into finance_attachments(admin_id,entry_type,entry_id,file_name,storage_path) values($1,'income',$2,'private.pdf','test/private.pdf')",[users.a,businessEntry]);
+ await db.query("insert into finance_audit_log(admin_id,entity_type,entity_id,action,payload) values($1,'income',$2,'create','{\"private\":true}')",[users.a,businessEntry]);
+ await db.query("insert into finance_audit_log(admin_id,entity_type,action,payload) values($1,'general','update','{\"private\":true}')",[users.a]);
+ for(const who of ['b','ceo','client','inactive','anon']){
+  await as(who);await rejected(()=>snap());await rejected(()=>call('account',{name:'Intruder',account_type:'cash'}));
+  if(['b','ceo'].includes(who)){assert.equal((await snap(publicBook)).total_money,0);await rejected(()=>call('account',{name:'Read only',account_type:'cash'},randomUUID(),publicBook));}
+  else await rejected(()=>snap(publicBook));
+ }
+ await as('ceo');assert.equal((await db.query('select count(*)::int as n from finance_books where id=$1',[old])).rows[0].n,1);
+ assert.equal((await db.query('select count(*)::int as n from finance_attachments')).rows[0].n,0);
+ assert.equal((await db.query('select count(*)::int as n from finance_audit_log')).rows[0].n,0);
+ await as('a');assert.equal((await snap()).total_money,1260.3);
+ await call('reverse',{id:payment,reason:'Correct original payment'});assert.equal((await snap()).total_money,1500.3);assert.equal((await snap()).total_debt,2050);
+ await db.exec('reset role');
+ await db.query("insert into finance_personal_transactions(book_id,account_id,kind,amount,concept) select $1,$2,'income',1,'Volume test' from generate_series(1,1001)",[book,bank]);
+ await as('a');assert.equal((await snap()).total_money,2501.3);
+ const exported=(await db.query('select finance_personal_export($1) as data',[book])).rows[0].data;assert.ok(exported.length>1000);
+ console.log('PASS: balances, variable payments, interest, transfers, planned/confirmed/reversed entries, decimal money, idempotency, overpayment, cross-book isolation, private CEO exclusion, public read-only, anon/client/inactive denial and legacy access.');
+ }finally{await db?.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

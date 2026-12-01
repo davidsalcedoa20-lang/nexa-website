@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vercel dev",
     "dev:local": "node scripts/local-dev.mjs",
+    "test:finance": "npm --prefix tests/finance ci --ignore-scripts --no-audit --no-fund && npm --prefix tests/finance test",
     "supabase:login": "supabase login",
     "supabase:link": "supabase link --project-ref aeulqdihlxsvznviyozk",
     "db:push": "supabase db push"

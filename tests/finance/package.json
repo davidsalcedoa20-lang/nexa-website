@@ -1,0 +1,6 @@
+{
+  "name": "nexa-finance-tests",
+  "private": true,
+  "scripts": { "test": "node database-test.cjs && node model-test.cjs" },
+  "devDependencies": { "@electric-sql/pglite": "0.6.1" }
+}

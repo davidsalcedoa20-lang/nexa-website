@@ -2,6 +2,7 @@
    NEXA HUB — Contabilidad V2: detalle de un libro
    ========================================================== */
 import { listProjects } from '../../../services/projectService.js';
+import { supabase } from '../../../services/supabaseClient.js';
 import {
     getFinanceBook,
     getBookSummary,
@@ -33,7 +34,7 @@ import {
     updateLoan,
     deleteLoan,
     listFinanceCategories
-} from '../../../services/financeService.js';
+} from '../../../services/financeService.js?v=20261201-1';
 import {
     FINANCE_SECTIONS,
     LOAN_TYPE_LABELS,
@@ -68,6 +69,7 @@ const bookId = getBookIdFromUrl();
 let section = getSectionFromUrl('dashboard');
 let monthKey = getSelectedMonth();
 let book = null;
+let canEditBook = false;
 let summary = null;
 let layout = [];
 let editMode = false;
@@ -102,6 +104,14 @@ async function init() {
 
     try {
         book = await getFinanceBook(bookId);
+        if (book.book_type === 'personal') {
+            const { mountPersonalFinance } = await import('./personalFinancePage.js?v=20261201-1');
+            await mountPersonalFinance(root, bookId);
+            return;
+        }
+        const { data: auth } = await supabase.auth.getUser();
+        const { data: profile } = await supabase.from('profiles').select('role').eq('id', auth.user.id).maybeSingle();
+        canEditBook = book.admin_id === auth.user.id || (book.visibility === 'legacy' && profile?.role === 'owner');
         layout = normalizeLayout(book.dashboard_layout);
         await loadSectionData();
         render();
@@ -165,6 +175,13 @@ function render() {
         render();
     });
 
+    if (!canEditBook) {
+        root.querySelectorAll('#finToggleEdit,#finNewEntry,#finNewFixed,#finNewEmployee,#finNewPartner,#finNewLoan,[data-edit],[data-del]').forEach(element => element.remove());
+        const notice = document.createElement('p');
+        notice.className = 'fin-empty';
+        notice.textContent = 'Contabilidad compartida en modo de solo lectura. El creador administra los registros.';
+        root.prepend(notice);
+    }
     wireSection();
 }
 
@@ -1376,7 +1393,10 @@ async function reloadAndRender() {
 
 function mountModal(html) {
     const host = document.getElementById('finModalHost');
-    if (host) host.innerHTML = html;
+    if (host) {
+        host.innerHTML = html;
+        if (!canEditBook) host.querySelectorAll('form').forEach(form => form.remove());
+    }
 }
 
 function openEntryModal(kind, row) {

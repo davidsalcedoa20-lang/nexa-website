@@ -5,11 +5,12 @@ import {
     listFinanceBooks,
     getBooksCardStats,
     createFinanceBook,
+    updateFinanceBook,
     deleteFinanceBook,
     listBookShares,
     setBookShares,
     listShareableAdmins
-} from '../../../services/financeService.js';
+} from '../../../services/financeService.js?v=20261201-1';
 import { BOOK_COLORS } from '../../../components/finance/financeCatalog.js';
 import { formatMoney } from '../../../components/finance/financeFormat.js';
 import { escapeHtml } from '../../../components/projectUi.js';
@@ -58,7 +59,7 @@ async function init() {
 }
 
 function isBookOwner(book) {
-    return currentRole === 'owner' || book.admin_id === currentUserId;
+    return book.admin_id === currentUserId || (book.visibility === 'legacy' && currentRole === 'owner');
 }
 
 function render() {
@@ -67,7 +68,7 @@ function render() {
             <div class="fin-page-heading">
                 <span class="fin-kicker">Finanzas</span>
                 <h1>Mis Finanzas</h1>
-                <p>Tu contabilidad privada. Compártela solo si lo necesitas. El CEO siempre tiene acceso.</p>
+                <p>Organiza tus finanzas personales o tu empresa. Tú eliges quién puede ver cada contabilidad.</p>
             </div>
             <button type="button" class="admin-btn-primary" id="finNewBookBtn">+ Nueva Contabilidad</button>
         </div>
@@ -95,6 +96,21 @@ function render() {
                         <div class="admin-field fin-span-2">
                             <label>Nombre *</label>
                             <input name="name" required maxlength="80" placeholder="Ej. NEXA, Viaje Europa">
+                        </div>
+                        <div class="admin-field fin-span-2">
+                            <label for="finBookType">Tipo de contabilidad</label>
+                            <select id="finBookType" name="book_type" class="admin-select">
+                                <option value="personal">Personal — mis cuentas, dinero y deudas</option>
+                                <option value="business">Empresarial — ingresos, egresos y socios</option>
+                            </select>
+                        </div>
+                        <div class="admin-field fin-span-2">
+                            <label for="finBookVisibility">Quién puede verla</label>
+                            <select id="finBookVisibility" name="visibility" class="admin-select">
+                                <option value="private">Privada — solo yo</option>
+                                <option value="public">Pública — todos los socios con acceso a Finanzas</option>
+                            </select>
+                            <small>Privada excluye a otros usuarios, incluido el CEO. Pública permite consultar a los administradores activos de Nexa Hub; solo el creador puede editar.</small>
                         </div>
                         <div class="admin-field fin-span-2">
                             <label>Descripción</label>
@@ -139,13 +155,25 @@ function render() {
                 </div>
                 <p style="color:rgba(255,255,255,.55);font-size:13px;line-height:1.6;margin:0 0 14px">
                     Selecciona administradores que podrán ver esta contabilidad.
-                    Si no compartes, solo tú y el CEO la verán.
+                    Esta contabilidad conserva el acceso anterior: el creador y el CEO también pueden verla.
                 </p>
                 <div id="finShareList" class="perm-project-checks"></div>
                 <div class="admin-modal-actions">
                     <button type="button" class="admin-btn-secondary" id="finShareCancel">Cancelar</button>
                     <button type="button" class="admin-btn-primary" id="finShareSave">Guardar</button>
                 </div>
+            </div>
+        </div>
+        <div class="admin-modal-overlay" id="finVisibilityModal">
+            <div class="admin-modal fin-entry-modal" role="dialog" aria-modal="true" aria-labelledby="finVisibilityTitle">
+                <div class="admin-modal-header"><h3 id="finVisibilityTitle">Visibilidad de la contabilidad</h3><button type="button" class="admin-modal-close" data-close-visibility aria-label="Cerrar">✕</button></div>
+                <form id="finVisibilityForm" class="admin-form">
+                    <label for="finVisibilitySelect">Quién puede verla</label>
+                    <select id="finVisibilitySelect" name="visibility" class="admin-select"><option value="private">Privada — solo el creador</option><option value="public">Pública — todos los socios con acceso a Finanzas</option></select>
+                    <p class="fin-empty">Privada quita el acceso a otros usuarios, incluido el CEO y las personas con las que se compartió antes. Pública permite consultar a los administradores activos; solo el creador puede editar.</p>
+                    <p class="fin-error" id="finVisibilityError" role="alert"></p>
+                    <div class="admin-modal-actions"><button type="button" class="admin-btn-secondary" data-close-visibility>Cancelar</button><button type="submit" class="admin-btn-primary">Guardar visibilidad</button></div>
+                </form>
             </div>
         </div>
     `;
@@ -160,22 +188,25 @@ function renderBookCard(book) {
     const sharedBadge = !owned
         ? '<span class="perm-role-badge" style="margin-bottom:8px">Compartida contigo</span>'
         : '';
+    const visibilityLabel = book.visibility === 'private' ? 'Privada · solo tú' : book.visibility === 'public' ? 'Pública · socios' : 'Acceso anterior';
     return `
         <article class="fin-book-card" style="--book-color:${escapeHtml(color)}">
             <div class="fin-book-card-top">
                 <span class="fin-book-dot" aria-hidden="true"></span>
                 <div style="display:flex;gap:6px">
-                    ${owned ? `<button type="button" class="fin-icon-mini" data-share-book="${book.id}" title="Compartir">⇪</button>` : ''}
+                    ${owned ? `<button type="button" class="fin-icon-mini" data-visibility-book="${book.id}" title="Cambiar visibilidad" aria-label="Cambiar visibilidad de ${escapeHtml(book.name)}">◉</button>` : ''}
+                    ${owned && book.visibility === 'legacy' ? `<button type="button" class="fin-icon-mini" data-share-book="${book.id}" title="Compartir">⇪</button>` : ''}
                     ${owned ? `<button type="button" class="fin-icon-mini" data-delete-book="${book.id}" title="Eliminar">✕</button>` : ''}
                 </div>
             </div>
             ${sharedBadge}
+            <p class="fin-book-access">${book.book_type === 'personal' ? 'Personal' : 'Empresarial'} · ${visibilityLabel}</p>
             <h2>${escapeHtml(book.name)}</h2>
             <p class="fin-book-desc">${escapeHtml(book.description || 'Sin descripción')}</p>
             <div class="fin-book-meta">
                 <div>
-                    <span>Caja disponible</span>
-                    <strong class="${Number(book.balance) < 0 ? 'is-neg' : ''}">${formatMoney(book.balance || 0, { currency })}</strong>
+                    <span>${book.book_type === 'personal' ? 'Total en tus cuentas' : 'Caja disponible'}</span>
+                    <strong class="${Number(book.balance) < 0 ? 'is-neg' : ''}">${book.balanceError ? 'No disponible' : formatMoney(book.balance || 0, { currency })}</strong>
                 </div>
                 <div>
                     <span>Mes activo</span>
@@ -238,6 +269,30 @@ function closeShareModal() {
 }
 
 function wireHome() {
+    let visibilityBookId = null;
+    const visibilityModal = document.getElementById('finVisibilityModal');
+    const closeVisibility = () => { visibilityBookId = null; visibilityModal?.classList.remove('active'); };
+    document.querySelectorAll('[data-close-visibility]').forEach(button => button.addEventListener('click', closeVisibility));
+    visibilityModal?.addEventListener('click', event => { if (event.target === visibilityModal) closeVisibility(); });
+    document.querySelectorAll('[data-visibility-book]').forEach(button => button.addEventListener('click', () => {
+        visibilityBookId = button.dataset.visibilityBook;
+        const book = books.find(item => item.id === visibilityBookId);
+        document.getElementById('finVisibilitySelect').value = book?.visibility === 'public' ? 'public' : 'private';
+        document.getElementById('finVisibilityError').textContent = '';
+        visibilityModal.classList.add('active');
+        document.getElementById('finVisibilitySelect').focus();
+    }));
+    document.getElementById('finVisibilityForm')?.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!visibilityBookId) return;
+        const button = event.currentTarget.querySelector('[type="submit"]');
+        button.disabled = true;
+        try {
+            await updateFinanceBook(visibilityBookId, { visibility: new FormData(event.currentTarget).get('visibility') });
+            closeVisibility();
+            await init();
+        } catch (error) { document.getElementById('finVisibilityError').textContent = error.message; button.disabled = false; }
+    });
     document.getElementById('finNewBookBtn')?.addEventListener('click', openModal);
     document.getElementById('finNewBookEmpty')?.addEventListener('click', openModal);
     document.getElementById('finBookModalClose')?.addEventListener('click', closeModal);
@@ -280,6 +335,8 @@ function wireHome() {
         try {
             const book = await createFinanceBook({
                 name: fd.get('name'),
+                book_type: fd.get('book_type'),
+                visibility: fd.get('visibility'),
                 description: fd.get('description'),
                 currency: fd.get('currency'),
                 start_date: fd.get('start_date'),

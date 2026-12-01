@@ -34,7 +34,7 @@ async function assertBookOwned(bookId) {
     const adminId = await requireAdminId();
     const role = await getStaffRole();
     const book = await assertBookAccessible(bookId);
-    if (role !== 'owner' && book.admin_id !== adminId) {
+    if (book.admin_id !== adminId && !(book.visibility === 'legacy' && role === 'owner')) {
         throw new Error('Solo el propietario de la contabilidad puede realizar esta acción.');
     }
     return book;
@@ -65,12 +65,19 @@ export async function createFinanceBook(payload) {
     const adminId = await requireAdminId();
     const name = String(payload.name || '').trim();
     if (!name) throw new Error('El nombre es obligatorio.');
+    const bookType = payload.book_type || 'personal';
+    const visibility = payload.visibility || 'private';
+    if (!['personal', 'business'].includes(bookType) || !['private', 'public'].includes(visibility)) {
+        throw new Error('Selecciona el tipo de contabilidad y su visibilidad.');
+    }
 
     const { data, error } = await supabase
         .from('finance_books')
         .insert({
             admin_id: adminId,
             name,
+            book_type: bookType,
+            visibility,
             description: payload.description?.trim() || null,
             currency: payload.currency || 'COP',
             start_date: payload.start_date || new Date().toISOString().slice(0, 10),
@@ -118,20 +125,9 @@ export async function setBookShares(bookId, userIds = []) {
     const adminId = await requireAdminId();
     const unique = [...new Set(userIds.map(String).filter((id) => id && id !== book.admin_id && id !== adminId))];
 
-    const { error: delError } = await supabase
-        .from('finance_book_shares')
-        .delete()
-        .eq('book_id', bookId);
-    if (delError) throw delError;
-
-    if (!unique.length) return [];
-
-    const rows = unique.map((user_id) => ({
-        book_id: bookId,
-        user_id,
-        created_by: adminId
-    }));
-    const { data, error } = await supabase.from('finance_book_shares').insert(rows).select('*');
+    const { data, error } = await supabase.rpc('replace_finance_book_shares', {
+        p_book_id: bookId, p_user_ids: unique
+    });
     if (error) throw error;
     return data || [];
 }
@@ -190,7 +186,7 @@ export async function createCategory(payload) {
 /* ---------------- Ingresos / Egresos ---------------- */
 
 export async function listIncomes(bookId, { monthKey = null } = {}) {
-    await assertBookOwned(bookId);
+    await assertBookAccessible(bookId);
     let query = supabase
         .from('finance_incomes')
         .select('*, finance_categories(name, color_hex), projects(name)')
@@ -276,7 +272,7 @@ export async function deleteIncome(bookId, id) {
 }
 
 export async function listExpenses(bookId, { monthKey = null } = {}) {
-    await assertBookOwned(bookId);
+    await assertBookAccessible(bookId);
     let query = supabase
         .from('finance_expenses')
         .select('*, finance_categories(name, color_hex)')
@@ -421,7 +417,7 @@ export function mapPartner(row) {
 /* ---------------- Pagos fijos ---------------- */
 
 export async function listFixedPayments(bookId, { includeEmployees = true } = {}) {
-    await assertBookOwned(bookId);
+    await assertBookAccessible(bookId);
     const { data, error } = await supabase
         .from('finance_fixed_payments')
         .select('*')
@@ -532,7 +528,7 @@ export async function deleteFixedPayment(bookId, id) {
 /* ---------------- Empleados ---------------- */
 
 export async function listEmployees(bookId) {
-    await assertBookOwned(bookId);
+    await assertBookAccessible(bookId);
     const { data, error } = await supabase
         .from('finance_employees')
         .select('*')
@@ -643,7 +639,7 @@ export async function registerPartnerLiquidation(bookId, partner, { amount, entr
 /* ---------------- Préstamos ---------------- */
 
 export async function listLoans(bookId) {
-    await assertBookOwned(bookId);
+    await assertBookAccessible(bookId);
     const { data, error } = await supabase
         .from('finance_loans')
         .select('*')
@@ -762,7 +758,7 @@ export async function deleteLoan(bookId, id) {
 /* ---------------- Cálculos ---------------- */
 
 export async function getBookSummary(bookId, monthKey = currentMonthKey()) {
-    const book = await assertBookOwned(bookId);
+    const book = await assertBookAccessible(bookId);
     const [incomes, expenses, fixedAll, partners, loans] = await Promise.all([
         listIncomes(bookId, { monthKey }),
         listExpenses(bookId, { monthKey }),
@@ -844,6 +840,12 @@ export async function getBooksCardStats(books) {
     const results = [];
     for (const book of books) {
         try {
+            if (book.book_type === 'personal') {
+                const { data, error } = await supabase.rpc('finance_personal_snapshot', { p_book_id: book.id });
+                if (error) throw error;
+                results.push({ ...book, balance: data.total_money, monthLabel: formatMonthLabel(monthKey), monthKey });
+                continue;
+            }
             const summary = await getBookSummary(book.id, monthKey);
             results.push({
                 ...book,
@@ -854,7 +856,8 @@ export async function getBooksCardStats(books) {
         } catch (_) {
             results.push({
                 ...book,
-                balance: 0,
+                balance: null,
+                balanceError: true,
                 monthLabel: formatMonthLabel(monthKey),
                 monthKey
             });

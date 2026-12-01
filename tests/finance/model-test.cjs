@@ -1,0 +1,22 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+(async () => {
+    const source = fs.readFileSync(path.resolve(__dirname, '../../js/components/finance/personalFinanceModel.js'), 'utf8');
+    const { estimateDebt, dueEvents, toCSV, calendarFile } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+    assert.deepEqual(estimateDebt({ balance: 5000, monthlyPayment: 4000 }), { months: 2, interest: 0, total: 5000 });
+    assert.equal(estimateDebt({ balance: 5000, monthlyPayment: 4000, extraPayment: 1000 }).months, 1);
+    assert.ok(estimateDebt({ balance: 5000, monthlyPayment: 1, annualRate: 50 }).error);
+    assert.ok(estimateDebt({ balance: 5000, monthlyPayment: -1 }).error);
+    assert.ok(estimateDebt({ balance: 5000, monthlyPayment: 4000, extraPayment: 6000 }).error);
+    const events = dueEvents({ debts: [{ id: 'debt', name: 'Tarjeta', remaining_balance: 100, cutoff_day: 31 }], reminders: [], planned: [] }, '2026-02-01');
+    assert.equal(events[0].due_date, '2026-02-28');
+    assert.equal(dueEvents({ debts: [{ id: 'paid', remaining_balance: 0, due_date: '2026-12-01' }] }).length, 0);
+    const csv = toCSV([['=HYPERLINK("bad")', '+SUM(1)', '@formula', '-text', -10, 'Una "nota"']]);
+    assert.ok(csv.includes('"\'=HYPERLINK(""bad"")"') && csv.includes('"-10"') && csv.includes('"Una ""nota"""'));
+    const ics = calendarFile([{ id: 'event', due_date: '2026-12-03', title: 'á'.repeat(100) + '\nSUMMARY:injection' }], '10000000-0000-4000-8000-000000000000');
+    assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n') && ics.endsWith('END:VCALENDAR\r\n'));
+    assert.ok(!ics.includes('\r\nSUMMARY:injection'));
+    assert.ok(ics.split('\r\n').every(line => Buffer.byteLength(line, 'utf8') <= 75));
+    console.log('PASS: single-debt estimates, no automatic distribution, calendar dates, CSV safety and calendar export.');
+})().catch(error => { console.error(error); process.exitCode = 1; });
