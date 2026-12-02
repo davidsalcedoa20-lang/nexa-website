@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "test:mcp": "node --test tests/mcp/handler.test.mjs",
+    "test:mcp:browser": "node tests/mcp/browser-test.cjs",
     "dev": "vercel dev",
     "dev:local": "node scripts/local-dev.mjs",
     "test:finance": "npm --prefix tests/finance ci --ignore-scripts --no-audit --no-fund && npm --prefix tests/finance test",

@@ -32,7 +32,7 @@ Estados de agenda: `pending`, `in_progress`, `blocked`, `completed`. Equipo: `pe
 
 Prioridades de proyecto: `low`, `medium`, `high`, `urgent`; agenda: `low`, `medium`, `high`, `critical`; equipo: `baja`, `media`, `alta`.
 
-Los empleados consultan sus proyectos y actualizan estado/descripción de sus entregas; crear entregas y modificar su planificación requiere `can_manage_employees()`. Las tareas de proyectos usan `can_access_project()`/`is_own_project()` del Hub. No hay herramientas de borrado, finanzas, administración de usuarios, correo ni WhatsApp.
+Los empleados consultan sus proyectos y actualizan el estado de sus entregas; crear entregas y modificar su planificación o descripción requiere `can_manage_employees()`. Las tareas de proyectos usan `can_access_project()`/`is_own_project()` del Hub. No hay herramientas de borrado, finanzas, administración de usuarios, correo ni WhatsApp.
 
 ## Seguridad y operación
 
@@ -48,6 +48,6 @@ Los empleados consultan sus proyectos y actualizan estado/descripción de sus en
 
 Implementación: `supabase/functions/nexa-mcp`, migración `*_nexa_mcp_tasks_oauth.sql`, reescrituras en `vercel.json`, pantalla `conectar-ia.html`.
 
-Comprobaciones: `npm run test:mcp`; `tests/mcp/database.sql` contra Nexa dentro de una transacción con rollback; prueba HTTP de OAuth y herramientas con identidad temporal. No emplear datos de clientes para pruebas persistentes.
+Comprobaciones: `npm run test:mcp` (12 pruebas); `tests/mcp/database.sql` contra Nexa dentro de una transacción con rollback; pruebas HTTP públicas de discovery, registro y rechazo de solicitudes sin autorización; revisión móvil y escritorio de la pantalla de acceso. `npm run test:mcp:browser` valida acceso, historial, desconexión, consentimiento, solo consulta y retorno con una cuenta simulada en localhost a 390/1440px (requiere Playwright y Chrome, o `MCP_TEST_BROWSER` con otro ejecutable compatible). No se crearon usuarios administrativos de prueba en producción. La autorización completa desde un cliente real y la llamada de Dot quedan pendientes de que el usuario conecte su cuenta.
 
 Despliegue: aplicar la migración, desplegar `nexa-mcp` con `verify_jwt=false` (autenticación dentro del handler) y publicar el frontend/rewrite. Las variables de servidor usan los secretos integrados de Edge Functions. No requiere claves nuevas en Vercel.

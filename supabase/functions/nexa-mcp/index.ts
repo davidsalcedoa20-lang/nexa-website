@@ -13,7 +13,7 @@ const handler = createHandler({
     });
     const data = await response.json();
     if (!response.ok) {
-      const status = data.code === '28000' ? 401 : data.code === '42501' ? 403 : data.code === 'P0001' ? 429 : data.code?.startsWith('22') ? 400 : 500;
+      const status = data.code === '28000' ? 401 : data.code === '42501' ? 403 : data.code === 'P0001' || data.code?.startsWith('22') || ['23502', '23503', '23514'].includes(data.code) ? 400 : 500;
       const error = new Error(status === 500 ? 'No se pudo completar la operación.' : data.message);
       Object.assign(error, { status, code: status === 401 ? 'invalid_token' : status === 429 ? 'rate_limit_exceeded' : 'invalid_request' });
       throw error;
