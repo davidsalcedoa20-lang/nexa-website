@@ -9,6 +9,8 @@ const root = path.resolve(__dirname, '../..');
 const user = { id: '10000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'test@example.invalid', app_metadata: { provider: 'email' }, user_metadata: {}, created_at: new Date().toISOString() };
 const token = [Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url'), Buffer.from(JSON.stringify({ sub: user.id, exp: Math.floor(Date.now() / 1000) + 3600, role: 'authenticated' })).toString('base64url'), 'local-simulation-only'].join('.');
 let revoked = false;
+let savedScopes=[];
+let expectedScope='tasks:read projects:read';
 const client = '10000000-0000-4000-8000-000000000002';
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -30,9 +32,9 @@ const server = http.createServer((req, res) => {
     });
     await page.route('**/mcp/oauth/account', async route => {
       const body = route.request().postDataJSON(); let data;
-      if (body.action === 'inspect') data = { client_name: 'Asistente de prueba', user_name: 'Cuenta simulada', redirect_uri: 'https://client.example/callback', scopes: ['tasks:read', 'tasks:write','projects:read','projects:write','finance:read','finance:write'], modules:[{id:'tasks',label:'Tareas'},{id:'projects',label:'Proyectos'},{id:'finance',label:'Finanzas'}] };
+      if (body.action === 'inspect') data = { client_name: 'Asistente de prueba', user_name: 'Cuenta simulada', redirect_uri: 'https://client.example/callback', scopes: ['tasks:read', 'tasks:write','projects:read','projects:write','finance:read','finance:write'], previous_scopes:savedScopes, modules:[{id:'tasks',label:'Tareas'},{id:'projects',label:'Proyectos'},{id:'finance',label:'Finanzas'}] };
       else if (body.action === 'approve' || body.action === 'deny') {
-        if (body.action === 'approve') assert.equal(body.scope, 'tasks:read projects:read');
+        if (body.action === 'approve') {assert.equal(body.scope,expectedScope);savedScopes=body.scope.split(' ');}
         data = { redirect_url: 'https://client.example/callback?result=ok' };
       } else if (body.action === 'revoke') { revoked = true; data = { revoked: true }; }
       else data = { connections: [{ id: client, client_name: 'Asistente de prueba', scopes: ['tasks:read', 'tasks:write'], created_at: new Date().toISOString(), last_used_at: null, expires_at: '2099-01-01T00:00:00Z', revoked_at: revoked ? new Date().toISOString() : null }], history: [{ action: 'crear_tarea', title: 'Tarea de ejemplo', created_at: new Date().toISOString() }] };
@@ -53,7 +55,19 @@ const server = http.createServer((req, res) => {
     await page.check('[data-scope="projects:write"]');assert.equal(await page.locator('[data-scope="projects:read"]').isChecked(),true);
     await page.check('#readOnly'); assert.equal(await page.locator('#writePermission').isVisible(), false);assert.equal(await page.locator('[data-scope="projects:write"]').isDisabled(),true);
     await page.getByRole('button', { name: 'Autorizar', exact: true }).click(); await page.waitForURL('https://client.example/**');
+    savedScopes=['tasks:read','tasks:write','projects:read','projects:write','finance:read','finance:write'];
+    expectedScope=savedScopes.join(' ');
+    await page.goto(`${base}/conectar-ia.html?${query}`);await page.locator('#consent').waitFor({state:'visible'});
+    assert.equal(await page.locator('#readOnly').isChecked(),false);
+    assert.equal(await page.locator('[data-scope="finance:read"]').isChecked(),true);
+    assert.equal(await page.locator('[data-scope="finance:write"]').isChecked(),true);
+    await page.getByText('Mostramos los permisos guardados', {exact:false}).waitFor();
+    await page.getByRole('button',{name:'Autorizar',exact:true}).click();await page.waitForURL('https://client.example/**');
+    await page.goto(`${base}/conectar-ia.html?${query}`);await page.locator('#consent').waitFor({state:'visible'});
+    await page.uncheck('[data-scope="finance:read"]');assert.equal(await page.locator('[data-scope="finance:write"]').isChecked(),false);
+    expectedScope='tasks:read tasks:write projects:read projects:write';
+    await page.getByRole('button',{name:'Autorizar',exact:true}).click();await page.waitForURL('https://client.example/**');
     assert.deepEqual(errors, []);
-    console.log('PASS: simulated login, connection history, revoke, consent, read-only choice and callback; 390/1440px without overflow. No real account created.');
+    console.log('PASS: login, history, revoke, consent, read-only, restored selections after returning and explicit permission removal; 390/1440px without overflow. No real account created.');
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); server.close(); process.exitCode = 1; });

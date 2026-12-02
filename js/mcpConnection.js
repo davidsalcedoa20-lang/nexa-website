@@ -4,6 +4,7 @@ const params = new URLSearchParams(location.search);
 const oauthKeys = ['client_id', 'redirect_uri', 'response_type', 'state', 'code_challenge', 'code_challenge_method', 'scope', 'resource'];
 const request = Object.fromEntries(oauthKeys.filter(k => params.has(k)).map(k => [k, params.get(k)]));
 const isConsent = params.has('client_id');
+const moduleLabels={tasks:'Tareas',projects:'Proyectos',clients:'Clientes',calendar:'Calendario',team:'Equipo',documents:'Documentos y Drive',finance:'Finanzas',reports:'Informes',users:'Usuarios y permisos'};
 let session;
 let busy = false;
 let requestedScopes = [];
@@ -25,8 +26,9 @@ async function load() {
     const details = await api('inspect');
     $('clientName').textContent = details.client_name; $('userName').textContent = details.user_name;
     $('callback').textContent = details.redirect_uri;
+    const previousScopes=(details.previous_scopes||[]).filter(scope=>details.scopes.includes(scope));
     const canRequestWrites=details.scopes.some(s=>s.endsWith(':write'));
-    $('readOnly').checked = !canRequestWrites;
+    $('readOnly').checked = !canRequestWrites || (previousScopes.length>0 && !previousScopes.some(s=>s.endsWith(':write')));
     $('readOnly').disabled = !canRequestWrites;
     $('writePermission').hidden = $('readOnly').checked || !details.scopes.includes('tasks:write');
     requestedScopes = details.scopes;
@@ -37,6 +39,7 @@ async function load() {
       for (const [mode,label] of [['read','Consultar'],['write','Modificar']]) {
         const scope = `${module.id}:${mode}`; if (!requestedScopes.includes(scope)) continue;
         const wrapper=node('label',''); wrapper.className='check'; const input=document.createElement('input'); input.type='checkbox'; input.dataset.scope=scope;
+        input.checked=previousScopes.includes(scope);
         input.disabled=mode==='write'&&$('readOnly').checked;
         input.addEventListener('change',()=>{
           if(mode==='write'&&input.checked) row.querySelector('[data-scope$=":read"]').checked=true;
@@ -47,13 +50,15 @@ async function load() {
       $('scopeOptions').append(row);
     }
     $('moduleScopes').hidden=!$('scopeOptions').children.length;
+    if(previousScopes.length)message('Esta aplicación ya tiene una conexión activa. Mostramos los permisos guardados de tu última autorización. Puedes revisarlos antes de autorizar otra vez.');
     $('consent').hidden = false;
   } else {
     $('manage').hidden = false;
     const data = await api('list'); $('connections').replaceChildren(); $('history').replaceChildren();
     for (const c of data.connections) {
       const row = node('div', ''); row.className = 'connection';
-      row.append(node('strong', c.client_name), node('p', `${c.scopes.some(s=>s.endsWith(':write')) ? 'Consulta y edición' : 'Solo consulta'} · Módulos: ${[...new Set(c.scopes.map(s=>s.split(':')[0]))].join(', ')} · Último uso: ${date(c.last_used_at)}`));
+      row.append(node('strong', c.client_name), node('p', `${c.scopes.some(s=>s.endsWith(':write')) ? 'Consulta y edición' : 'Solo consulta'} · Creada: ${date(c.created_at)} · Último uso: ${date(c.last_used_at)}`));
+      row.append(node('p',`Módulos activos: ${[...new Set(c.scopes.map(s=>s.split(':')[0]))].map(id=>`${moduleLabels[id]||id} (${c.scopes.includes(`${id}:write`)?'consultar y modificar':'consultar'})`).join(' · ')}`));
       if (!c.revoked_at && new Date(c.expires_at) > new Date()) {
         const button = node('button', 'Desconectar'); button.className = 'secondary';
         button.addEventListener('click', () => run(async () => { await api('revoke', { connection_id: c.id }); await load(); message('Conexión retirada. El asistente ya no puede usarla.'); }));
