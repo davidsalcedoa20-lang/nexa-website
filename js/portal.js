@@ -1,3 +1,12 @@
+const assistantNav = document.querySelector('.dash-nav');
+if (assistantNav) {
+    const link = document.createElement('a');
+    link.href = '/conectar-ia.html';
+    link.className = 'dash-nav-item';
+    link.textContent = 'Conectar mi asistente';
+    assistantNav.append(link);
+}
+
 /* ==========================================================
    NEXA HUB — Autenticación y autorización
    ==========================================================

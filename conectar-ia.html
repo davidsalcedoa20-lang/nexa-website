@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <title>Conectar mi asistente · Nexa Hub</title>
+  <link rel="stylesheet" href="/css/mcp-connection.css">
+</head>
+<body>
+  <main>
+    <a href="/admin/index.html" class="brand"><img src="/assets/logo/nexa-logo.png" alt="Nexa"><span>HUB</span></a>
+    <h1>Tu asistente, conectado a Nexa.</h1>
+    <p class="intro">Consulta y organiza tus tareas desde ChatGPT, Nexbot o un asistente compatible con MCP.</p>
+    <p id="message" role="status" aria-live="polite">Comprobando tu sesión…</p>
+    <section id="login" hidden>
+      <h2>Entra con tu cuenta de Nexa Hub</h2>
+      <form id="loginForm">
+        <label for="email">Correo</label><input id="email" type="email" autocomplete="username" required>
+        <label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Iniciar sesión</button>
+      </form>
+      <p>Tu contraseña se envía a la autenticación de Nexa. No se comparte con el asistente.</p>
+    </section>
+    <section id="consent" hidden>
+      <h2>Autorizar conexión</h2>
+      <p><strong id="clientName"></strong> solicita conectarse como <strong id="userName"></strong>.</p>
+      <p class="callback">Dirección de retorno: <span id="callback"></span></p>
+      <ul><li>Consultar las tareas y proyectos que permite tu cuenta.</li><li id="writePermission">Crear tareas y actualizar su estado, fecha o responsable, según tus permisos.</li></ul>
+      <label class="check"><input id="readOnly" type="checkbox">Permitir únicamente consultas</label>
+      <p>No permite consultar contabilidad, administrar usuarios ni enviar mensajes. Puedes retirar esta conexión cuando quieras.</p>
+      <div class="actions"><button id="approve">Autorizar</button><button id="deny" class="secondary">Cancelar</button></div>
+    </section>
+    <section id="manage" hidden>
+      <h2>Conecta tu asistente</h2>
+      <p>Al añadir un servidor MCP en tu asistente, usa esta dirección y selecciona autenticación OAuth:</p>
+      <div class="endpoint"><code>https://www.nexaorigin.com/mcp</code><button id="copy" class="secondary">Copiar</button></div>
+      <p>Después inicia sesión y autoriza tu cuenta en esta pantalla. Cada miembro del equipo conecta su propia cuenta. La disponibilidad para Dot depende de los plugins compatibles habilitados en su cuenta.</p>
+      <h2>Mis conexiones</h2><div id="connections"></div>
+      <h2>Cambios realizados por mis asistentes</h2><div id="history"></div>
+    </section>
+    <div class="footer"><a href="/portal/index.html">Volver a Nexa Hub</a><button id="logout" class="secondary" hidden>Cerrar sesión</button></div>
+  </main>
+  <script src="/js/vendor/supabase-js.min.js"></script>
+  <script type="module" src="/js/mcpConnection.js"></script>
+</body>
+</html>

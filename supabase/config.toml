@@ -382,6 +382,11 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
+# OAuth discovery is public; the handler verifies opaque MCP credentials and
+# validates Supabase user JWTs itself on the consent/account endpoints.
+[functions.nexa-mcp]
+verify_jwt = false
+
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 

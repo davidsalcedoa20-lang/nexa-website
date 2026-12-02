@@ -17,6 +17,15 @@
    ========================================================== */
 
 /* ================= 1. SIDEBAR MÓVIL ================= */
+// The same connection page is available to every authorized Hub user.
+const connectionNav = document.querySelector('.admin-nav');
+if (connectionNav && !connectionNav.querySelector('[href="/conectar-ia.html"]')) {
+    const connectionLink = document.createElement('a');
+    connectionLink.href = '/conectar-ia.html';
+    connectionLink.className = 'admin-nav-item';
+    connectionLink.textContent = 'Conectar mi asistente';
+    connectionNav.append(connectionLink);
+}
 const adminSidebar = document.getElementById('adminSidebar');
 const adminMenuToggle = document.getElementById('adminMenuToggle');
 const adminOverlay = document.getElementById('adminOverlay');
