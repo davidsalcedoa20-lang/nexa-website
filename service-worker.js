@@ -24,6 +24,7 @@ function shouldBypass(request, url) {
   const host = url.hostname.toLowerCase();
   const path = url.pathname.toLowerCase();
   const href = url.href.toLowerCase();
+  if (path === '/conectar-ia.html' || path === '/aceptar-invitacion.html' || path.startsWith('/mcp') || path.startsWith('/.well-known/') || path === '/js/mcpconnection.js' || path === '/js/acceptinvitation.js') return true;
 
   // Supabase / APIs / auth
   if (host.includes('supabase.co') || host.includes('supabase.in')) return true;

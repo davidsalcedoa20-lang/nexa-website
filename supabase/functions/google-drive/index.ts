@@ -16,7 +16,9 @@
 //   npx supabase functions deploy google-drive
 // ==========================================================
 
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.110.8';
+import { CALENDAR_SCOPES, handleCalendar } from './calendar.ts';
+import { signEventImages, teamEvents } from './calendarSharing.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -62,12 +64,53 @@ async function getCaller(req: Request) {
     const db = adminDb();
     const { data: profile } = await db
         .from('profiles')
-        .select('id, role, full_name, email')
+        .select('id, role, full_name, email, is_active')
         .eq('id', user.id)
         .maybeSingle();
 
     if (!profile) return { error: 'Perfil no encontrado.', status: 403 as const };
-    return { user, profile, db };
+    if (profile.is_active === false) return { error: 'Tu cuenta está desactivada.', status: 403 as const };
+    return { user, profile, db, actor: callerClient };
+}
+
+function safeReturnUrl(value: unknown) {
+    const base = new URL(GOOGLE_REDIRECT_URI);
+    const target = new URL(String(value || '/admin/proyectos.html'), base);
+    if (target.origin !== base.origin || (!target.pathname.startsWith('/admin/') && target.pathname !== '/conectar-ia.html')) {
+        throw Object.assign(new Error('Inicia la conexión desde la dirección publicada de Nexa Hub.'), { status: 400 });
+    }
+    target.hash = '';
+    return target.toString();
+}
+
+async function assertProjectAccess(actor: SupabaseClient, role: string, projectId: string) {
+    const { data, error } = await actor.rpc(['admin', 'owner'].includes(role) ? 'can_access_project' : 'is_own_project', { p_project_id: projectId });
+    if (error || data !== true) throw Object.assign(new Error('No tienes acceso a este proyecto.'), { status: 403 });
+}
+
+async function storeGoogleTokens(db: ReturnType<typeof adminDb>, userId: string, tokens: any) {
+    const emailInfo = await getGoogleEmail(tokens.access_token);
+    const { data: existing, error: readError } = await db.from('google_drive_connections').select('refresh_token, google_account_id, scopes').eq('user_id', userId).maybeSingle();
+    if (readError) throw readError;
+    const refreshToken = tokens.refresh_token || (existing && existing.google_account_id === emailInfo.id ? existing.refresh_token : null);
+    if (!refreshToken) throw Object.assign(new Error('Google no autorizó acceso persistente. Vuelve a conectar y acepta los permisos.'), { status: 400 });
+    const { error } = await db.from('google_drive_connections').upsert({ user_id: userId, google_email: emailInfo.email, google_account_id: emailInfo.id,
+        refresh_token: refreshToken, access_token: tokens.access_token, token_expires_at: new Date(Date.now() + (tokens.expires_in || 3600) * 1000).toISOString(),
+        scopes: tokens.scope || existing?.scopes || DRIVE_SCOPES, updated_at: new Date().toISOString() });
+    if (error) throw error;
+    return emailInfo;
+}
+
+async function consumeState(db: ReturnType<typeof adminDb>, state: string, userId?: string) {
+    if (!/^[a-f0-9]{48}$/.test(state)) throw Object.assign(new Error('Estado OAuth inválido.'), { status: 400 });
+    let query = db.from('google_drive_oauth_states').delete().eq('state', state).gt('expires_at', new Date().toISOString());
+    if (userId) query = query.eq('user_id', userId);
+    const { data, error } = await query.select('*').maybeSingle();
+    if (error) throw error;
+    if (!data) throw Object.assign(new Error('La autorización venció o ya se utilizó. Vuelve a conectar.'), { status: 400 });
+    const { data: profile } = await db.from('profiles').select('role,is_active').eq('id', data.user_id).maybeSingle();
+    if (!profile || profile.is_active === false || !['admin', 'owner'].includes(profile.role)) throw Object.assign(new Error('Cuenta no autorizada.'), { status: 403 });
+    return data;
 }
 
 function requireGoogleConfig() {
@@ -92,6 +135,7 @@ async function exchangeCode(code: string) {
         grant_type: 'authorization_code'
     });
     const res = await fetch('https://oauth2.googleapis.com/token', {
+        signal: AbortSignal.timeout(20000),
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body
@@ -114,25 +158,29 @@ async function refreshAccessToken(refreshToken: string) {
         grant_type: 'refresh_token'
     });
     const res = await fetch('https://oauth2.googleapis.com/token', {
+        signal: AbortSignal.timeout(20000),
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error_description || data.error || 'No se pudo renovar el token de Google.');
+    if (!res.ok) throw Object.assign(new Error('Google ya no permite renovar esta conexión. Vuelve a conectar tu cuenta.'), { status: 401 });
     return data as { access_token: string; expires_in: number; scope?: string };
 }
 
 async function getGoogleEmail(accessToken: string) {
     const res = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+        signal: AbortSignal.timeout(20000),
         headers: { Authorization: `Bearer ${accessToken}` }
     });
-    if (!res.ok) return { email: null, id: null };
+    if (!res.ok) throw new Error('No se pudo verificar la cuenta de Google. Vuelve a conectar.');
     const data = await res.json();
     return { email: data.email || null, id: data.id || null };
 }
 
 async function getValidAccessToken(db: ReturnType<typeof adminDb>, userId: string) {
+    const { data: owner } = await db.from('profiles').select('role,is_active').eq('id', userId).maybeSingle();
+    if (!owner || owner.is_active === false || !['admin', 'owner'].includes(owner.role)) return null;
     const { data: conn, error } = await db
         .from('google_drive_connections')
         .select('*')
@@ -149,16 +197,17 @@ async function getValidAccessToken(db: ReturnType<typeof adminDb>, userId: strin
 
     const refreshed = await refreshAccessToken(conn.refresh_token);
     const tokenExpiresAt = new Date(Date.now() + (refreshed.expires_in || 3600) * 1000).toISOString();
-    await db.from('google_drive_connections').update({
+    const { error: saveError } = await db.from('google_drive_connections').update({
         access_token: refreshed.access_token,
         token_expires_at: tokenExpiresAt,
         scopes: refreshed.scope || conn.scopes,
         updated_at: new Date().toISOString()
     }).eq('user_id', userId);
+    if (saveError) throw saveError;
 
     return {
         accessToken: refreshed.access_token,
-        connection: { ...conn, access_token: refreshed.access_token },
+        connection: { ...conn, access_token: refreshed.access_token, scopes: refreshed.scope || conn.scopes },
         tokenOwnerId: userId
     };
 }
@@ -173,6 +222,13 @@ async function resolveDriveAccessForAdmin(
     profileId: string,
     projectId?: string | null
 ) {
+    if (projectId) {
+        const project = await getProject(db, projectId);
+        if (project?.drive_connected_by) {
+            const linked = await getValidAccessToken(db, project.drive_connected_by);
+            if (linked) return { ...linked, project };
+        }
+    }
     const own = await getValidAccessToken(db, profileId);
     if (own) {
         return {
@@ -195,10 +251,19 @@ async function resolveDriveAccessForAdmin(
 async function driveFetch(accessToken: string, path: string, params: Record<string, string> = {}) {
     const url = new URL(`https://www.googleapis.com/drive/v3/${path}`);
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+    const res = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { Authorization: `Bearer ${accessToken}` } });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Error de Google Drive API.');
     return data;
+}
+
+async function driveListAll(accessToken: string, resource: string, params: Record<string, string>) {
+    const files: any[] = []; let pageToken = '';
+    do {
+        const page = await driveFetch(accessToken, resource, { ...params, fields: 'nextPageToken, ' + params.fields, ...(pageToken ? { pageToken } : {}) });
+        files.push(...(page.files || [])); pageToken = page.nextPageToken || '';
+    } while (pageToken);
+    return { files };
 }
 
 async function getProject(db: ReturnType<typeof adminDb>, projectId: string) {
@@ -208,14 +273,12 @@ async function getProject(db: ReturnType<typeof adminDb>, projectId: string) {
 }
 
 async function assertClientOwnsProject(db: ReturnType<typeof adminDb>, projectId: string, userId: string) {
-    const { data, error } = await db
-        .from('projects')
-        .select('id, workspaces!inner(client_id)')
-        .eq('id', projectId)
-        .eq('workspaces.client_id', userId)
-        .maybeSingle();
+    const { data, error } = await db.from('projects').select('id, workspace_id, workspaces!inner(client_id)').eq('id', projectId).maybeSingle();
     if (error) throw error;
     if (!data) throw Object.assign(new Error('No tienes acceso a este proyecto.'), { status: 403 });
+    const { data: workspace } = await db.from('workspaces').select('client_id').eq('id', data.workspace_id).single();
+    const { data: member } = await db.from('workspace_members').select('profile_id').eq('workspace_id', data.workspace_id).eq('profile_id', userId).maybeSingle();
+    if (workspace?.client_id !== userId && !member) throw Object.assign(new Error('No tienes acceso a este proyecto.'), { status: 403 });
     return data;
 }
 
@@ -314,36 +377,13 @@ Deno.serve(async (req) => {
             if (!code || !state) return json({ error: 'Callback OAuth incompleto.' }, 400);
 
             const db = adminDb();
-            const { data: stateRow } = await db.from('google_drive_oauth_states').select('*').eq('state', state).maybeSingle();
-            if (!stateRow || new Date(stateRow.expires_at).getTime() < Date.now()) {
-                return json({ error: 'Estado OAuth inválido o expirado.' }, 400);
-            }
-            await db.from('google_drive_oauth_states').delete().eq('state', state);
+            const stateRow = await consumeState(db, state);
 
             const tokens = await exchangeCode(code);
-            if (!tokens.refresh_token) {
-                // Re-consent puede omitir refresh_token si ya existía.
-                const { data: existing } = await db.from('google_drive_connections').select('refresh_token').eq('user_id', stateRow.user_id).maybeSingle();
-                if (!existing?.refresh_token) {
-                    return json({ error: 'Google no devolvió refresh_token. Revoca el acceso de la app y vuelve a conectar.' }, 400);
-                }
-                tokens.refresh_token = existing.refresh_token;
-            }
-
-            const emailInfo = await getGoogleEmail(tokens.access_token);
-            await db.from('google_drive_connections').upsert({
-                user_id: stateRow.user_id,
-                google_email: emailInfo.email,
-                google_account_id: emailInfo.id,
-                refresh_token: tokens.refresh_token,
-                access_token: tokens.access_token,
-                token_expires_at: new Date(Date.now() + (tokens.expires_in || 3600) * 1000).toISOString(),
-                scopes: tokens.scope || DRIVE_SCOPES,
-                updated_at: new Date().toISOString()
-            });
+            await storeGoogleTokens(db, stateRow.user_id, tokens);
 
             const returnUrl = stateRow.return_url || '/admin/proyectos.html';
-            const redirect = new URL(returnUrl, GOOGLE_REDIRECT_URI);
+            const redirect = new URL(safeReturnUrl(returnUrl));
             redirect.searchParams.set('drive', 'connected');
             if (stateRow.project_id) redirect.searchParams.set('id', stateRow.project_id);
 
@@ -360,11 +400,37 @@ Deno.serve(async (req) => {
         const caller = await getCaller(req);
         if ('error' in caller && caller.error) return json({ error: caller.error }, caller.status || 401);
 
-        const { profile, db } = caller as {
+        const { profile, db, actor } = caller as {
             profile: { id: string; role: string; full_name: string; email: string };
             db: ReturnType<typeof adminDb>;
+            actor: SupabaseClient;
         };
         const isAdmin = profile.role === 'admin' || profile.role === 'owner';
+        if (action === 'nexaTeamEvents') {
+            if (!isAdmin && profile.role !== 'employee') return json({ error: 'Solo el equipo activo puede consultar estos eventos.' }, 403);
+            return json(await teamEvents(db, profile.id, payload, id => getValidAccessToken(db, id)));
+        }
+        if (!isAdmin && profile.role !== 'client') return json({ error: 'No tienes acceso a esta integración.' }, 403);
+        if (payload.projectId) await assertProjectAccess(actor, profile.role, String(payload.projectId));
+
+        if (action.startsWith('calendar')) {
+            if (!isAdmin) return json({ error: 'El calendario personal de Google es exclusivo de tu cuenta de administrador.' }, 403);
+            const { data: conn, error } = await db.from('google_drive_connections').select('google_email, scopes').eq('user_id', profile.id).maybeSingle();
+            if (error) throw error;
+            const scopes = new Set(String(conn?.scopes || '').split(' '));
+            const permitted = CALENDAR_SCOPES.every(s => scopes.has(s) || scopes.has('https://www.googleapis.com/auth/calendar'));
+            if (action === 'calendarStatus') {
+                let connected = false;
+                if (permitted) { try { connected = !!(await getValidAccessToken(db, profile.id))?.accessToken; } catch (_) { /* Reautorización explícita en la interfaz. */ } }
+                return json({ connected, needsConsent: !permitted || !connected, configured: !requireGoogleConfig(), googleEmail: conn?.google_email || null, ownerId: profile.id });
+            }
+            if (!permitted) return json({ error: 'Conecta Google Calendar y acepta los permisos de calendario.' }, 401);
+            const token = await getValidAccessToken(db, profile.id);
+            if (!token?.accessToken) return json({ error: 'Vuelve a conectar Google Calendar.' }, 401);
+            const result = await handleCalendar(action, payload, token.accessToken, profile.id);
+            if (result.events) result.events = await Promise.all(result.events.map(event => signEventImages(db, event, String(payload.calendarId), profile.id, profile.id)));
+            return json(result);
+        }
 
         if (action === 'configStatus') {
             return json({
@@ -379,18 +445,20 @@ Deno.serve(async (req) => {
             if (cfgError) return json({ error: cfgError }, 500);
 
             const state = randomState();
-            await db.from('google_drive_oauth_states').insert({
+            const { error: stateError } = await db.from('google_drive_oauth_states').insert({
                 state,
                 user_id: profile.id,
                 project_id: payload.projectId || null,
-                return_url: payload.returnUrl || null
+                return_url: safeReturnUrl(payload.returnUrl)
             });
+            if (stateError) throw stateError;
 
             const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
             authUrl.searchParams.set('client_id', GOOGLE_CLIENT_ID);
             authUrl.searchParams.set('redirect_uri', GOOGLE_REDIRECT_URI);
             authUrl.searchParams.set('response_type', 'code');
-            authUrl.searchParams.set('scope', DRIVE_SCOPES);
+            authUrl.searchParams.set('scope', payload.integration === 'drive-write' ? ['https://www.googleapis.com/auth/drive', 'https://www.googleapis.com/auth/userinfo.email'].join(' ') : payload.integration === 'calendar' ? [...CALENDAR_SCOPES, 'https://www.googleapis.com/auth/userinfo.email'].join(' ') : DRIVE_SCOPES);
+            authUrl.searchParams.set('include_granted_scopes', 'true');
             authUrl.searchParams.set('access_type', 'offline');
             authUrl.searchParams.set('prompt', 'consent');
             authUrl.searchParams.set('state', state);
@@ -404,75 +472,33 @@ Deno.serve(async (req) => {
             const { code, state } = payload;
             if (!code || !state) return json({ error: 'Faltan code/state.' }, 400);
 
-            const { data: stateRow } = await db.from('google_drive_oauth_states').select('*').eq('state', state).maybeSingle();
-            if (!stateRow || stateRow.user_id !== profile.id) return json({ error: 'Estado OAuth inválido.' }, 400);
-            if (new Date(stateRow.expires_at).getTime() < Date.now()) return json({ error: 'Estado OAuth expirado.' }, 400);
-            await db.from('google_drive_oauth_states').delete().eq('state', state);
+            const stateRow = await consumeState(db, state, profile.id);
 
             const tokens = await exchangeCode(code);
-            if (!tokens.refresh_token) {
-                const { data: existing } = await db.from('google_drive_connections').select('refresh_token').eq('user_id', profile.id).maybeSingle();
-                if (!existing?.refresh_token) {
-                    return json({ error: 'Google no devolvió refresh_token. Revoca el acceso y vuelve a conectar.' }, 400);
-                }
-                tokens.refresh_token = existing.refresh_token;
-            }
-            const emailInfo = await getGoogleEmail(tokens.access_token);
-            await db.from('google_drive_connections').upsert({
-                user_id: profile.id,
-                google_email: emailInfo.email,
-                google_account_id: emailInfo.id,
-                refresh_token: tokens.refresh_token,
-                access_token: tokens.access_token,
-                token_expires_at: new Date(Date.now() + (tokens.expires_in || 3600) * 1000).toISOString(),
-                scopes: tokens.scope || DRIVE_SCOPES,
-                updated_at: new Date().toISOString()
-            });
-            return json({ ok: true, googleEmail: emailInfo.email, projectId: stateRow.project_id, returnUrl: stateRow.return_url });
+            const emailInfo = await storeGoogleTokens(db, profile.id, tokens);
+            return json({ ok: true, googleEmail: emailInfo.email, projectId: stateRow.project_id, returnUrl: safeReturnUrl(stateRow.return_url) });
         }
 
         if (action === 'connectionStatus') {
             if (!isAdmin) return json({ connected: false, configured: !requireGoogleConfig() });
-
-            const { data: conn } = await db
-                .from('google_drive_connections')
-                .select('google_email, updated_at')
-                .eq('user_id', profile.id)
-                .maybeSingle();
-
-            let connected = !!conn;
-            let googleEmail = conn?.google_email || null;
-            let updatedAt = conn?.updated_at || null;
-            let tokenSource: 'self' | 'project_linker' | null = conn ? 'self' : null;
-
-            // Misma regla que listFiles/listFolders: si el proyecto ya fue vinculado
-            // por otro admin, esa conexión cuenta como usable para este proyecto.
             const projectId = payload.projectId ? String(payload.projectId) : null;
-            if (!connected && projectId) {
-                const project = await getProject(db, projectId);
-                const linkerId = project?.drive_connected_by as string | null | undefined;
-                if (linkerId && linkerId !== profile.id) {
-                    const { data: linkerConn } = await db
-                        .from('google_drive_connections')
-                        .select('google_email, updated_at')
-                        .eq('user_id', linkerId)
-                        .maybeSingle();
-                    if (linkerConn) {
-                        connected = true;
-                        googleEmail = linkerConn.google_email || null;
-                        updatedAt = linkerConn.updated_at || null;
-                        tokenSource = 'project_linker';
-                    }
-                }
+            try {
+                const token = await resolveDriveAccessForAdmin(db, profile.id, projectId);
+                const scopes = new Set(String(token?.connection?.scopes || '').split(' '));
+                const connected = !!token && (scopes.has('https://www.googleapis.com/auth/drive.readonly') || scopes.has('https://www.googleapis.com/auth/drive'));
+                let own: Awaited<ReturnType<typeof getValidAccessToken>> = token?.tokenOwnerId === profile.id ? token : null;
+                if (!own) { try { own = await getValidAccessToken(db, profile.id); } catch (_) { /* La carpeta vinculada puede seguir siendo legible con su conexión original. */ } }
+                const ownScopes = new Set(String(own?.connection?.scopes || '').split(' '));
+                const canBrowseFolders = !!own && (ownScopes.has('https://www.googleapis.com/auth/drive.readonly') || ownScopes.has('https://www.googleapis.com/auth/drive'));
+                return json({ connected, googleEmail: token?.connection?.google_email || null,
+                    canBrowseFolders,
+                    updatedAt: token?.connection?.updated_at || null,
+                    tokenSource: token ? (token.tokenOwnerId === profile.id ? 'self' : 'project_linker') : null,
+                    configured: !requireGoogleConfig(), needsReconnect: !connected });
+            } catch (error) {
+                return json({ connected: false, configured: !requireGoogleConfig(), needsReconnect: true,
+                    message: error instanceof Error ? error.message : 'Vuelve a conectar Google Drive.' });
             }
-
-            return json({
-                connected,
-                googleEmail,
-                updatedAt,
-                tokenSource,
-                configured: !requireGoogleConfig()
-            });
         }
 
         if (action === 'disconnectAccount') {
@@ -484,13 +510,13 @@ Deno.serve(async (req) => {
         if (action === 'listFolders') {
             if (!isAdmin) return json({ error: 'Solo un administrador puede explorar carpetas.' }, 403);
             const projectId = payload.projectId ? String(payload.projectId) : null;
-            const tokenPack = await resolveDriveAccessForAdmin(db, profile.id, projectId);
+            const tokenPack = await getValidAccessToken(db, profile.id);
             if (!tokenPack?.accessToken) {
                 return json({ error: 'Conecta tu cuenta de Google Drive primero.' }, 400);
             }
 
             const parentId = payload.folderId || 'root';
-            const data = await driveFetch(tokenPack.accessToken, 'files', {
+            const data = await driveListAll(tokenPack.accessToken, 'files', {
                 q: `'${parentId}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,
                 fields: 'files(id, name, modifiedTime, webViewLink, owners(displayName,emailAddress))',
                 orderBy: 'name',
@@ -510,7 +536,7 @@ Deno.serve(async (req) => {
             const folderId = payload.folderId;
             if (!projectId || !folderId) return json({ error: 'Faltan projectId/folderId.' }, 400);
 
-            const tokenPack = await resolveDriveAccessForAdmin(db, profile.id, projectId);
+            const tokenPack = await getValidAccessToken(db, profile.id);
             if (!tokenPack?.accessToken) {
                 return json({ error: 'Conecta tu cuenta de Google Drive primero.' }, 400);
             }
@@ -628,7 +654,7 @@ Deno.serve(async (req) => {
                 q += ` and (mimeType contains 'document' or mimeType contains 'msword' or mimeType contains 'text/' or mimeType contains 'spreadsheet' or mimeType contains 'presentation')`;
             }
 
-            const data = await driveFetch(tokenPack.accessToken, 'files', {
+            const data = await driveListAll(tokenPack.accessToken, 'files', {
                 q,
                 fields: 'files(id,name,mimeType,size,modifiedTime,webViewLink,webContentLink,iconLink,thumbnailLink,owners(displayName,emailAddress))',
                 orderBy: 'folder,name',

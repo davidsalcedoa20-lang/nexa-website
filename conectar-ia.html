@@ -4,13 +4,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
   <title>Conectar mi asistente · Nexa Hub</title>
-  <link rel="stylesheet" href="/css/mcp-connection.css">
+  <link rel="stylesheet" href="/css/mcp-connection.css?v=20261201-2">
 </head>
 <body>
   <main>
     <a href="/admin/index.html" class="brand"><img src="/assets/logo/nexa-logo.png" alt="Nexa"><span>HUB</span></a>
     <h1>Tu asistente, conectado a Nexa.</h1>
-    <p class="intro">Consulta y organiza tus tareas desde ChatGPT, Nexbot o un asistente compatible con MCP.</p>
+    <p class="intro">Gestiona Nexa Hub desde ChatGPT, Nexbot o un asistente compatible con MCP. Tú eliges qué módulos puede usar.</p>
     <p id="message" role="status" aria-live="polite">Comprobando tu sesión…</p>
     <section id="login" hidden>
       <h2>Entra con tu cuenta de Nexa Hub</h2>
@@ -27,7 +27,8 @@
       <p class="callback">Dirección de retorno: <span id="callback"></span></p>
       <ul><li>Consultar las tareas y proyectos que permite tu cuenta.</li><li id="writePermission">Crear tareas y actualizar su estado, fecha o responsable, según tus permisos.</li></ul>
       <label class="check"><input id="readOnly" type="checkbox">Permitir únicamente consultas</label>
-      <p>No permite consultar contabilidad, administrar usuarios ni enviar mensajes. Puedes retirar esta conexión cuando quieras.</p>
+      <fieldset id="moduleScopes"><legend>Módulos adicionales</legend><p>Activa solo los módulos que quieras compartir. Finanzas y usuarios requieren selección expresa y conservan los permisos de tu cuenta.</p><div id="scopeOptions"></div></fieldset>
+      <p>Las invitaciones y los eventos con invitados pueden enviar correos del proveedor cuando lo solicites. La conexión no comparte contraseñas ni ejecuta pagos bancarios. Puedes retirarla cuando quieras.</p>
       <div class="actions"><button id="approve">Autorizar</button><button id="deny" class="secondary">Cancelar</button></div>
     </section>
     <section id="manage" hidden>
@@ -35,12 +36,15 @@
       <p>Al añadir un servidor MCP en tu asistente, usa esta dirección y selecciona autenticación OAuth:</p>
       <div class="endpoint"><code>https://www.nexaorigin.com/mcp</code><button id="copy" class="secondary">Copiar</button></div>
       <p>Después inicia sesión y autoriza tu cuenta en esta pantalla. Cada miembro del equipo conecta su propia cuenta. La disponibilidad para Dot depende de los plugins compatibles habilitados en su cuenta.</p>
+      <h2>Conectar servicios de Google</h2>
+      <p>Usa tu propia cuenta. Calendar requiere permisos de calendario; crear carpetas requiere permisos de escritura en Drive. La cuenta del asistente no recibe tus credenciales.</p>
+      <div class="actions"><button id="googleCalendar" class="secondary">Conectar Google Calendar</button><button id="googleDrive" class="secondary">Autorizar escritura en Drive</button></div>
       <h2>Mis conexiones</h2><div id="connections"></div>
       <h2>Cambios realizados por mis asistentes</h2><div id="history"></div>
     </section>
     <div class="footer"><a href="/portal/index.html">Volver a Nexa Hub</a><button id="logout" class="secondary" hidden>Cerrar sesión</button></div>
   </main>
   <script src="/js/vendor/supabase-js.min.js"></script>
-  <script type="module" src="/js/mcpConnection.js"></script>
+  <script type="module" src="/js/mcpConnection.js?v=20261201-2"></script>
 </body>
 </html>

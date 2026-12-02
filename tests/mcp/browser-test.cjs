@@ -30,9 +30,9 @@ const server = http.createServer((req, res) => {
     });
     await page.route('**/mcp/oauth/account', async route => {
       const body = route.request().postDataJSON(); let data;
-      if (body.action === 'inspect') data = { client_name: 'Asistente de prueba', user_name: 'Cuenta simulada', redirect_uri: 'https://client.example/callback', scopes: ['tasks:read', 'tasks:write'] };
+      if (body.action === 'inspect') data = { client_name: 'Asistente de prueba', user_name: 'Cuenta simulada', redirect_uri: 'https://client.example/callback', scopes: ['tasks:read', 'tasks:write','projects:read','projects:write','finance:read','finance:write'], modules:[{id:'tasks',label:'Tareas'},{id:'projects',label:'Proyectos'},{id:'finance',label:'Finanzas'}] };
       else if (body.action === 'approve' || body.action === 'deny') {
-        if (body.action === 'approve') assert.equal(body.scope, 'tasks:read');
+        if (body.action === 'approve') assert.equal(body.scope, 'tasks:read projects:read');
         data = { redirect_url: 'https://client.example/callback?result=ok' };
       } else if (body.action === 'revoke') { revoked = true; data = { revoked: true }; }
       else data = { connections: [{ id: client, client_name: 'Asistente de prueba', scopes: ['tasks:read', 'tasks:write'], created_at: new Date().toISOString(), last_used_at: null, expires_at: '2099-01-01T00:00:00Z', revoked_at: revoked ? new Date().toISOString() : null }], history: [{ action: 'crear_tarea', title: 'Tarea de ejemplo', created_at: new Date().toISOString() }] };
@@ -49,7 +49,9 @@ const server = http.createServer((req, res) => {
     const query = new URLSearchParams({ client_id: client, redirect_uri: 'https://client.example/callback', response_type: 'code', state: 'test-state-123', code_challenge: 'x'.repeat(43), code_challenge_method: 'S256', resource: 'https://www.nexaorigin.com/mcp', scope: 'tasks:read tasks:write' });
     await page.goto(`${base}/conectar-ia.html?${query}`); await page.locator('#consent').waitFor({ state: 'visible' });
     for (const width of [390, 1440]) { await page.setViewportSize({ width, height: 900 }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false); }
-    await page.check('#readOnly'); assert.equal(await page.locator('#writePermission').isVisible(), false);
+    assert.equal(await page.locator('[data-scope="finance:read"]').isChecked(),false);
+    await page.check('[data-scope="projects:write"]');assert.equal(await page.locator('[data-scope="projects:read"]').isChecked(),true);
+    await page.check('#readOnly'); assert.equal(await page.locator('#writePermission').isVisible(), false);assert.equal(await page.locator('[data-scope="projects:write"]').isDisabled(),true);
     await page.getByRole('button', { name: 'Autorizar', exact: true }).click(); await page.waitForURL('https://client.example/**');
     assert.deepEqual(errors, []);
     console.log('PASS: simulated login, connection history, revoke, consent, read-only choice and callback; 390/1440px without overflow. No real account created.');

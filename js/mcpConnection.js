@@ -6,6 +6,7 @@ const request = Object.fromEntries(oauthKeys.filter(k => params.has(k)).map(k =>
 const isConsent = params.has('client_id');
 let session;
 let busy = false;
+let requestedScopes = [];
 const message = (text = '', error = false) => { $('message').textContent = text; $('message').classList.toggle('error', error); };
 async function api(action, extra = {}) {
   const { data, error } = await supabase.auth.getSession();
@@ -24,16 +25,35 @@ async function load() {
     const details = await api('inspect');
     $('clientName').textContent = details.client_name; $('userName').textContent = details.user_name;
     $('callback').textContent = details.redirect_uri;
-    $('readOnly').checked = !details.scopes.includes('tasks:write');
-    $('readOnly').disabled = !details.scopes.includes('tasks:write');
-    $('writePermission').hidden = $('readOnly').checked;
+    const canRequestWrites=details.scopes.some(s=>s.endsWith(':write'));
+    $('readOnly').checked = !canRequestWrites;
+    $('readOnly').disabled = !canRequestWrites;
+    $('writePermission').hidden = $('readOnly').checked || !details.scopes.includes('tasks:write');
+    requestedScopes = details.scopes;
+    $('scopeOptions').replaceChildren();
+    for (const module of details.modules || []) {
+      if (module.id === 'tasks') continue;
+      const row = node('div',''); row.className = 'scope-row'; row.append(node('strong',module.label));
+      for (const [mode,label] of [['read','Consultar'],['write','Modificar']]) {
+        const scope = `${module.id}:${mode}`; if (!requestedScopes.includes(scope)) continue;
+        const wrapper=node('label',''); wrapper.className='check'; const input=document.createElement('input'); input.type='checkbox'; input.dataset.scope=scope;
+        input.disabled=mode==='write'&&$('readOnly').checked;
+        input.addEventListener('change',()=>{
+          if(mode==='write'&&input.checked) row.querySelector('[data-scope$=":read"]').checked=true;
+          if(mode==='read'&&!input.checked){const w=row.querySelector('[data-scope$=":write"]');if(w)w.checked=false;}
+        });
+        wrapper.append(input,node('span',label));row.append(wrapper);
+      }
+      $('scopeOptions').append(row);
+    }
+    $('moduleScopes').hidden=!$('scopeOptions').children.length;
     $('consent').hidden = false;
   } else {
     $('manage').hidden = false;
     const data = await api('list'); $('connections').replaceChildren(); $('history').replaceChildren();
     for (const c of data.connections) {
       const row = node('div', ''); row.className = 'connection';
-      row.append(node('strong', c.client_name), node('p', `${c.scopes.includes('tasks:write') ? 'Consulta y edición' : 'Solo consulta'} · Último uso: ${date(c.last_used_at)}`));
+      row.append(node('strong', c.client_name), node('p', `${c.scopes.some(s=>s.endsWith(':write')) ? 'Consulta y edición' : 'Solo consulta'} · Módulos: ${[...new Set(c.scopes.map(s=>s.split(':')[0]))].join(', ')} · Último uso: ${date(c.last_used_at)}`));
       if (!c.revoked_at && new Date(c.expires_at) > new Date()) {
         const button = node('button', 'Desconectar'); button.className = 'secondary';
         button.addEventListener('click', () => run(async () => { await api('revoke', { connection_id: c.id }); await load(); message('Conexión retirada. El asistente ya no puede usarla.'); }));
@@ -46,6 +66,7 @@ async function load() {
       const row = node('div', `${h.action === 'crear_tarea' ? 'Creó' : 'Actualizó'}: ${h.title} · ${date(h.created_at)}`); row.className = 'history-item'; $('history').append(row);
     }
     if (!data.history.length) $('history').append(node('p', 'Los cambios aparecerán aquí cuando uses la conexión.'));
+    for(const h of data.module_history||[]){const row=node('div',`${h.action.replaceAll('_',' ')} · ${date(h.created_at)}`);row.className='history-item';$('history').append(row);}
   }
 }
 async function run(fn) {
@@ -58,12 +79,21 @@ $('loginForm').addEventListener('submit', e => { e.preventDefault(); run(async (
   $('password').value = ''; if (error) throw new Error('No pudimos iniciar sesión. Revisa tu correo y contraseña.');
   session = data.session; await load();
 }); });
-$('readOnly').addEventListener('change', () => { $('writePermission').hidden = $('readOnly').checked; });
+$('readOnly').addEventListener('change', () => { $('writePermission').hidden = $('readOnly').checked || !requestedScopes.includes('tasks:write'); document.querySelectorAll('[data-scope$=":write"]').forEach(i=>{i.disabled=$('readOnly').checked;}); });
 for (const action of ['approve', 'deny']) $(action).addEventListener('click', () => run(async () => {
-  const scope = $('readOnly').checked ? 'tasks:read' : 'tasks:read tasks:write';
+  const selected = ['tasks:read'];
+  if(!$('readOnly').checked&&requestedScopes.includes('tasks:write'))selected.push('tasks:write');
+  document.querySelectorAll('[data-scope]').forEach(i=>{if(i.checked&&!i.disabled)selected.push(i.dataset.scope);});
+  const scope = selected.join(' ');
   const result = await api(action, { scope }); location.assign(result.redirect_url);
 }));
 $('copy').addEventListener('click', () => run(async () => { await navigator.clipboard.writeText('https://www.nexaorigin.com/mcp'); message('Dirección copiada.'); }));
+for(const [id,integration]of[['googleCalendar','calendar'],['googleDrive','drive-write']])$(id).addEventListener('click',()=>run(async()=>{
+  const{data,error}=await supabase.functions.invoke('google-drive',{body:{action:'getAuthUrl',integration,returnUrl:'/conectar-ia.html'}});
+  if(error||data?.error||!data?.url)throw new Error(data?.error||'No se pudo iniciar la conexión de Google.');
+  const target=new URL(data.url);if(target.origin!=='https://accounts.google.com')throw new Error('Respuesta de autorización no válida.');
+  location.assign(target.href);
+}));
 $('logout').addEventListener('click', () => run(async () => { await supabase.auth.signOut(); session = null; $('consent').hidden = true; $('manage').hidden = true; await load(); }));
 await run(async () => {
   if (!supabase) throw new Error('No se pudo conectar con Nexa. Recarga la página.');

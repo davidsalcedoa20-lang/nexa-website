@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "test:mcp": "node --test tests/mcp/handler.test.mjs",
+    "test:mcp": "node --test tests/mcp/handler.test.mjs tests/mcp/external.test.mjs",
     "test:mcp:browser": "node tests/mcp/browser-test.cjs",
     "dev": "vercel dev",
     "dev:local": "node scripts/local-dev.mjs",
