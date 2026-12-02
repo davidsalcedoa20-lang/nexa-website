@@ -64,7 +64,7 @@ export function createHandler({ rpc, browserUser }) {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
       const url = new URL(req.url);
       // Accept direct Edge Function routes and public Vercel rewrites alike.
-      const path = url.pathname.replace(/^\/functions\/v1\/nexa-mcp/, '').replace(/\/$/, '') || '/';
+      const path = url.pathname.replace(/^\/(?:functions\/v1\/)?nexa-mcp(?=\/|$)/, '').replace(/\/$/, '') || '/';
       if (req.method === 'GET' && path.endsWith('/.well-known/oauth-protected-resource')) return json({ resource: RESOURCE, authorization_servers: [ISSUER], scopes_supported: SCOPES, resource_name: 'Nexa Hub · Tareas' });
       if (req.method === 'GET' && path.includes('.well-known/oauth-authorization-server')) return json({ issuer: ISSUER, authorization_endpoint: `${ISSUER}/authorize`, token_endpoint: `${ISSUER}/token`, registration_endpoint: `${ISSUER}/register`, revocation_endpoint: `${ISSUER}/revoke`, response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'], token_endpoint_auth_methods_supported: ['none'], code_challenge_methods_supported: ['S256'], scopes_supported: SCOPES, authorization_response_iss_parameter_supported: true });
       if (req.method === 'GET' && path.endsWith('/authorize')) {

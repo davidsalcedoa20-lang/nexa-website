@@ -51,5 +51,30 @@ begin
  if has_function_privilege('anon','public.nexa_mcp_gateway(text,jsonb)','execute') or has_function_privilege('authenticated','public.nexa_mcp_gateway(text,jsonb)','execute') then raise exception 'Browser can invoke privileged gateway'; end if;
  if (select count(*) from nexa_mcp_private.audit where connection_id=conn)<>2 then raise exception 'Audit history inconsistent'; end if;
 end $$;
+do $$
+declare
+ u uuid; client uuid:=gen_random_uuid(); c jsonb; r jsonb; section uuid; project uuid; task uuid;
+begin
+ select id into u from public.profiles where role='owner' and is_active is distinct from false limit 1;
+ if u is null then raise exception 'Requires active owner authorization context'; end if;
+ insert into nexa_mcp_private.clients(id,name,redirect_uris) values(client,'MCP task sources rollback test','[]');
+ insert into nexa_mcp_private.connections(user_id,client_id,scopes,resource,access_hash,refresh_hash)
+ values(u,client,array['tasks:read','tasks:write'],'https://www.nexaorigin.com/mcp','source-test-access','source-test-refresh');
+ c:=jsonb_build_object('token_hash','source-test-access','resource','https://www.nexaorigin.com/mcp');
+ select s.id into section from public.project_sections s join public.project_phases p on p.id=s.phase_id limit 1;
+ if section is not null then
+   r:=public.nexa_mcp_gateway('tool',c||jsonb_build_object('tool','crear_tarea','input',jsonb_build_object('source','project','section_id',section,'title','MCP project rollback test','operation_id',gen_random_uuid())));
+   task:=(r->>'id')::uuid;
+   r:=public.nexa_mcp_gateway('tool',c||jsonb_build_object('tool','actualizar_tarea','input',jsonb_build_object('source','project','task_id',task,'operation_id',gen_random_uuid(),'expected_updated_at',r->>'updated_at','patch',jsonb_build_object('status','in_progress','priority','high','date','2026-12-03'))));
+   if r->>'status'<>'in_progress' or r->>'priority'<>'high' then raise exception 'Project task update failed'; end if;
+ end if;
+ select id into project from public.employee_projects limit 1;
+ if project is not null then
+   r:=public.nexa_mcp_gateway('tool',c||jsonb_build_object('tool','crear_tarea','input',jsonb_build_object('source','employee','project_id',project,'title','MCP employee rollback test','operation_id',gen_random_uuid())));
+   task:=(r->>'id')::uuid;
+   r:=public.nexa_mcp_gateway('tool',c||jsonb_build_object('tool','actualizar_tarea','input',jsonb_build_object('source','employee','task_id',task,'operation_id',gen_random_uuid(),'expected_updated_at',r->>'updated_at','patch',jsonb_build_object('status','en_progreso','priority','alta','date','2026-12-03'))));
+   if r->>'status'<>'en_progreso' or r->>'priority'<>'alta' then raise exception 'Employee task update failed'; end if;
+ end if;
+end $$;
 rollback;
 select 'OAuth, isolation, idempotency, conflict detection, read-only, rotation, replay and privilege checks passed; fixtures rolled back' as result;

@@ -19,6 +19,13 @@ test('unauthorized callers receive OAuth discovery without exposing tools or dat
   const res = await h(post('/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }));
   assert.equal(res.status, 401); assert.match(res.headers.get('www-authenticate'), /oauth-protected-resource/); assert.equal(calls, 0);
 });
+test('Supabase gateway and external rewrite paths normalize to the same MCP endpoint', async () => {
+  for (const path of ['/mcp','/nexa-mcp/mcp','/functions/v1/nexa-mcp/mcp']) {
+    const res = await make()(post(path, { jsonrpc: '2.0', id: 1, method: 'tools/list' }));
+    assert.equal(res.status, 401);
+    assert.equal((await make()(new Request(`https://www.nexaorigin.com${path}`))).status, 401);
+  }
+});
 test('rejects hostile Origin before any database call', async () => {
   const res = await make()(post('/mcp', {}, { Origin: 'https://evil.example' })); assert.equal(res.status, 403);
 });
