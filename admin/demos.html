@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demos inmersivas | Nexa Hub</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/admin.css"><link rel="stylesheet" href="../css/immersive-demos.css?v=20261209-1"><link rel="stylesheet" href="../css/immersive-demo-preview.css?v=20261209-1"></head>
+<body class="admin-page" data-auth-guard="admin">
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="adminSidebar"><a href="index.html" class="admin-logo"><img src="../assets/logo/nexa-logo.png" alt="Nexa Logo"><span class="admin-logo-tag">HUB · ADMIN</span></a><nav class="admin-nav"><a href="index.html" class="admin-nav-item">Dashboard</a><a href="clientes.html" class="admin-nav-item">Clientes</a><a href="proyectos.html" class="admin-nav-item">Proyectos</a><a href="tareas.html" class="admin-nav-item">Tareas</a><a href="mi-agenda.html" class="admin-nav-item">Workspace</a><a href="contabilidad.html" class="admin-nav-item">Finanzas</a><a href="calendario.html" class="admin-nav-item">Calendario</a><a href="demos.html" class="admin-nav-item is-active">Demos inmersivas</a><a href="configuracion.html" class="admin-nav-item">Configuración</a></nav><button type="button" class="admin-logout" data-logout>Cerrar sesión</button></aside>
+  <div class="admin-overlay" id="adminOverlay"></div>
+  <div class="admin-content">
+    <header class="admin-topbar"><div class="admin-topbar-left"><button class="admin-menu-toggle" id="adminMenuToggle" aria-label="Abrir menú">☰</button><a class="admin-topbar-logo" href="index.html"><img src="../assets/logo/nexa-logo.png" alt="Nexa"><span>NEXA HUB</span></a></div><div class="admin-topbar-right"><span data-user-name></span></div></header>
+    <main class="admin-main demo-admin">
+      <div class="demo-admin-heading"><div><p class="demo-kicker">PRESENTACIONES PARA CLIENTES</p><h1>Demos inmersivas</h1><p>La misma experiencia. La identidad de cada cliente.</p></div><button class="admin-btn-primary" id="new-demo" type="button">＋ Nueva presentación</button></div>
+      <p id="demo-status" class="demo-status" role="status">Conectando con tus presentaciones…</p>
+      <div class="demo-workspace" id="demo-workspace" hidden>
+        <aside class="demo-library"><h2>Mis presentaciones</h2><p class="demo-library-caption">Plantilla: concesionario 3D</p><div id="demo-list"></div><a href="../demos/concesionario/" target="_blank" rel="noopener">Ver la plantilla original ↗</a></aside>
+        <section class="demo-editor" aria-labelledby="editor-title">
+          <div class="demo-editor-top"><div><span class="demo-kicker">CONCESIONARIO</span><h2 id="editor-title">Nueva presentación</h2></div><span id="dirty-label">Sin guardar</span></div>
+          <form id="demo-editor-form">
+            <fieldset><legend>Presentación</legend><label>Nombre interno<input name="name" required maxlength="100" placeholder="Ej. Presentación para Auto Norte"></label><label>Nombre del enlace<input name="slug" required minlength="3" maxlength="70" pattern="[a-z0-9][a-z0-9-]{2,69}" placeholder="auto-norte-2026"><small>Minúsculas, números y guiones.</small></label></fieldset>
+            <fieldset><legend>Identidad visual</legend><label>Logo<input type="file" id="demo-logo" accept="image/png,image/jpeg,image/webp"><small>PNG, JPG o WebP · hasta 3 MB. Se ajustará para la web.</small></label><div class="demo-logo-preview"><img id="logo-preview" alt="Logo seleccionado" hidden><button type="button" id="remove-logo">Usar nombre sin imagen</button></div><div class="demo-color-row"><label>Color principal<input type="color" name="primary" value="#365ef5"></label><label>Color de fondo<input type="color" name="background" value="#090c13"></label></div><small>El fondo se ajusta a una tonalidad oscura para conservar la lectura.</small></fieldset>
+            <details open><summary>Información del negocio y del vehículo</summary><div id="demo-copy-fields"></div></details>
+            <fieldset class="demo-publish"><legend>Compartir con el cliente</legend><label class="demo-check"><input type="checkbox" name="is_published"> Activar enlace público</label><p>Solo las presentaciones guardadas con el enlace activo se pueden abrir sin iniciar sesión. Los cambios guardados se reflejan en ese mismo enlace.</p><label>Enlace de presentación<input id="demo-share-url" readonly placeholder="Guarda y activa el enlace para compartir"></label><div class="demo-share-actions"><button type="button" id="copy-demo-link" disabled>Copiar enlace</button><a id="open-demo-link" target="_blank" rel="noopener" hidden>Abrir presentación ↗</a></div></fieldset>
+            <div class="demo-save-actions"><button class="admin-btn-primary" type="submit" id="save-demo">Guardar presentación</button><button type="button" class="demo-delete" id="delete-demo" hidden>Eliminar</button></div>
+          </form>
+        </section>
+        <section class="demo-preview-panel" aria-label="Vista previa de la presentación"><div class="demo-preview-top"><strong>Vista previa</strong><div><button type="button" data-preview-width="desktop" class="selected" aria-pressed="true">Computador</button><button type="button" data-preview-width="mobile" aria-pressed="false">Celular</button></div></div><div class="demo-preview-viewport"><iframe title="Vista previa del concesionario" id="demo-preview" src="../demos/concesionario/?editor=1"></iframe></div><p>Logo, información y colores editables. El modelo 3D, las animaciones y la estructura permanecen preparados.</p></section>
+      </div>
+      <dialog id="delete-dialog"><h2>¿Eliminar esta presentación?</h2><p>El enlace dejará de estar disponible. Esta acción no afecta otras presentaciones.</p><div><button type="button" id="cancel-delete">Cancelar</button><button type="button" id="confirm-delete" class="demo-delete">Eliminar presentación</button></div></dialog>
+    </main>
+  </div>
+</div>
+<script src="../js/vendor/supabase-js.min.js"></script><script src="../js/portal.js"></script><script src="../js/admin.js"></script><script type="module" src="../js/admin/pages/immersiveDemosPage.js?v=20261209-1"></script>
+</body></html>

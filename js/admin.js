@@ -19,6 +19,13 @@
 /* ================= 1. SIDEBAR MÓVIL ================= */
 // The same connection page is available to every authorized Hub user.
 const connectionNav = document.querySelector('.admin-nav');
+if (connectionNav && !connectionNav.querySelector('[href="demos.html"]')) {
+    const demoLink = document.createElement('a');
+    demoLink.href = 'demos.html';
+    demoLink.className = 'admin-nav-item';
+    demoLink.textContent = 'Demos inmersivas';
+    connectionNav.append(demoLink);
+}
 if (connectionNav && !connectionNav.querySelector('[href="/conectar-ia.html"]')) {
     const connectionLink = document.createElement('a');
     connectionLink.href = '/conectar-ia.html';
