@@ -1,29 +1,40 @@
-# Demos inmersivas para clientes
+# Presentaciones inmersivas para clientes
 
-Primera plantilla: concesionario. Las futuras plantillas de joyería y calzado todavía no están implementadas.
+## Diseño actual: concesionario fotográfico
 
 - Plantilla pública: `/demos/concesionario/`.
-- Editor del Hub: `/admin/demos.html`, con la sesión habitual de un propietario o administrador activo.
-- Presentación personalizada: `/demos/concesionario/?demo=<slug>`.
+- Editor: `/admin/demos.html`, usando la sesión habitual del Hub.
+- Presentación por cliente: `/demos/concesionario/?demo=<slug>`.
 
-El editor permite crear presentaciones independientes por cliente y ajustar su logo, color principal, fondo oscuro, textos, datos del vehículo, WhatsApp, dirección y horario. La estructura, las cámaras y el modelo permanecen preparados. Cada presentación se guarda inicialmente como borrador; activar el enlace permite consultarla sin sesión. Desactivarlo retira el acceso público. La edición y eliminación se limitan al creador activo mediante RLS. Los enlaces activos son públicos, no enlaces confidenciales ni protegidos por contraseña.
+El recorrido actual utiliza cuatro imágenes a pantalla completa: exterior, tablero, acabados del interior y sala de exhibición. Las fotografías se aproximan y se funden con el desplazamiento para acompañar cuatro mensajes: bienvenida, asesoría, garantía/transparencia y visita. La página no solicita modelos GLB, Three.js ni WebGL. Los archivos de la versión 3D anterior se conservan sin uso.
 
-La tabla `public.immersive_demos` está definida en la migración `20261209162636_immersive_client_demos.sql`. Los cambios usan control de versión para evitar sobrescribir otra ventana. No requiere claves privadas en el navegador ni cambios en tablas existentes.
+Las imágenes son ilustraciones fotorealistas generadas para esta demo, no fotografías de un establecimiento real ni un inventario ofrecido a la venta. Los textos de garantía son editables y no fijan plazos, coberturas, certificaciones ni condiciones comerciales concretas.
 
-El logo se decodifica y se convierte en WebP de hasta 512 px antes de guardarse; únicamente se aceptan imágenes PNG/JPG/WebP. El contenido editable se normaliza mediante una lista de campos permitidos y se inserta con `textContent`. Los mensajes de vista previa solo se aceptan desde el padre y el mismo origen.
+El editor permite guardar varias presentaciones y cambiar logo, colores, títulos, descripciones, datos de respaldo, contacto y horario. Las imágenes, las transiciones y la estructura están preparadas. Los cambios visuales aparecen en la vista previa; guardar actualiza la presentación. Un borrador no tiene acceso público; activar el enlace permite compartirlo sin sesión. Los enlaces activos son públicos, sin contraseña.
 
-## Modelo y experiencia
+El campo de nombre del vehículo se conserva para el mensaje de consulta de WhatsApp. En la plantilla nueva usa “nuestros vehículos”. Los contenidos de presentaciones ya guardadas se conservan; únicamente cambian los valores predeterminados de las nuevas.
 
-Modelo original aportado por el usuario: `GLB/Meshy_AI_Secret_20261204_texture.glb` (110.324.880 bytes, aproximadamente 2,8 millones de triángulos). Se conserva fuera del checkout, sin modificaciones.
+El formulario prepara un mensaje de WhatsApp. El visitante debe enviarlo y acordar la visita con el asesor; no existe una reserva automática. No se envían mensajes desde la página.
 
-Copia web: `demos/concesionario/assets/coupe.glb`, 6.857.244 bytes y 169.368 triángulos. Preparada con glTF Transform 4.5.1, simplificación 0,06/error 0,001 y texturas WebP de hasta 2048 px. No necesita decodificadores externos. Conserva las características geométricas y de textura de la fuente; no incluye una reconstrucción del interior.
+## Datos y permisos
 
-El recorrido cambia de cámara con el desplazamiento; incluye vistas de carrocería/rines, giro manual, zoom, giro automático opcional y acabados de referencia. Los acabados son una simulación visual, no un inventario real. El formulario prepara una solicitud de cita en WhatsApp; el visitante debe enviarla y confirmar con el asesor. No crea reservas ni envía mensajes automáticamente.
+La tabla `public.immersive_demos` está definida en `supabase/migrations/20261209162636_immersive_client_demos.sql`. Solo un propietario o administrador activo puede crear presentaciones, y solo su creador puede editarlas o eliminarlas. RLS limita el acceso a borradores. Las actualizaciones incluyen versión para detectar cambios desde otra ventana. Este rediseño no modifica el esquema ni los registros existentes.
 
-Incluye cartel WebP si WebGL o el modelo fallan, reintento, recuperación del contexto gráfico y soporte para movimiento reducido. Three.js y sus utilidades están alojados en el proyecto, con su licencia en `js/vendor/three-r187/`.
+El logo se convierte a WebP de hasta 512 px. Se aceptan PNG/JPG/WebP. El contenido editable utiliza campos permitidos y se inserta con `textContent`; la vista previa acepta mensajes únicamente del padre y del mismo origen.
 
-## Validación de esta entrega
+## Imágenes y prompts de producción
 
-Se verificaron con Chrome automatizado pantallas de 1440 y 390 px, cámaras por sección, controles, colores, formulario de WhatsApp sin enviar mensajes, movimiento reducido, pérdida/restauración del contexto y respaldo si falla el GLB.
+Se utilizó la herramienta integrada `image_gen`, sin API ni claves adicionales. Archivos finales en `demos/concesionario/assets/`, convertidos a WebP calidad 88, manteniendo intactos los originales generados. Las cuatro imágenes suman aproximadamente 537 KB.
 
-El editor se probó con autenticación y REST simulados: creación, guardado, reapertura, logo, colores efectivos de botones, dimensiones de la vista previa, publicación, desactivación, conflicto de versiones, eliminación y diseño móvil. Las políticas reales se probaron por separado en Supabase dentro de una transacción revertida: creador, visitante anónimo, otra cuenta, borradores y campos protegidos. No se utilizó una sesión real de usuario en la interfaz del editor ni se probaron dispositivos físicos.
+Prompts de la serie: fotografías comerciales automotrices fotorealistas, formato apaisado 16:9, sin texto, logos ni marcas de agua; paleta carbón, plata e iluminación cálida, ambiente de concesionario al anochecer. Se especificó una zona oscura libre para superponer el texto.
+
+1. `exterior.webp`: cupé gran turismo plateado grafito, vista baja de tres cuartos frontal hacia la izquierda, vehículo en los dos tercios derechos, showroom oscuro con paredes de cristal e iluminación arquitectónica, suelo pulido con reflejos suaves. Lente de 35 mm, sin personas, espacio negativo a la izquierda.
+2. `dashboard.webp`: interior visto desde los asientos traseros hacia volante izquierdo, tablero completo y consola central; cuero negro, aluminio cepillado, luz ambiental cálida y cristalería del showroom al fondo. Instrumentos sencillos sin texto legible; lado derecho oscuro para el contenido.
+3. `detail.webp`: acercamiento desde la puerta del pasajero a asiento de cuero negro con costuras, consola plateada y tirador de puerta; luz ambiental tenue y profundidad de campo. Materiales en la mitad derecha, mitad izquierda oscura, fotografía comercial con lente de 50 mm.
+4. `showroom.webp`: sala de exhibición de lujo al anochecer, ventanales y luz arquitectónica cálida, cupés plata y grafito espaciados, asesor pequeño al fondo de espaldas con traje oscuro; sensación de bienvenida y profesionalismo, centro e izquierda oscuros para superposición.
+
+## Verificación
+
+Chrome automatizado, anchos 1440 y 390 px: cuatro imágenes cargadas, ninguna petición GLB/Three.js, transiciones ligadas al desplazamiento, enlaces y navegación por secciones, pestañas de información, formulario de WhatsApp sin enviar mensajes, ausencia de desbordamiento horizontal y movimiento reducido.
+
+Editor con sesión y REST simulados: logo, colores visibles, vista previa de computador/celular, creación, guardado, reapertura, publicación, desactivación, conflicto de versiones y eliminación. Las políticas de Supabase se comprobaron en la entrega inicial mediante transacciones revertidas. No se probaron dispositivos físicos ni se inició sesión como el usuario real desde el editor.

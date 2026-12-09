@@ -1,7 +1,7 @@
 import {DEMO_DEFAULTS,applyDemoConfig,normalizeDemoConfig} from '../shared/demo-config.js';
-import {createShowroom} from './showroom.js';
+import {createPhotoJourney} from './journey.js';
 
-let config=applyDemoConfig(DEMO_DEFAULTS),showroom;
+let config=applyDemoConfig(DEMO_DEFAULTS);
 const params=new URLSearchParams(location.search),slug=params.get('demo');
 if(slug)document.body.classList.add('config-loading');
 const notice=document.querySelector('#demo-notice');
@@ -42,16 +42,4 @@ document.querySelector('#contact-form').addEventListener('submit',event=>{
   feedback.textContent='Confirma tu cita con el asesor en WhatsApp. La solicitud no es una reserva automática.';
   if(!opened){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=' Abrir WhatsApp ↗';feedback.append(link);}
 });
-const chapters=[...document.querySelectorAll('section[data-chapter]')];
-const nav=[...document.querySelectorAll('.site-header nav a')];
-const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)nav.forEach(a=>a.classList.toggle('active',a.hash===`#${entry.target.id}`));},{rootMargin:'-30% 0px -50% 0px'});chapters.forEach(el=>observer.observe(el));
-const indicator=document.querySelector('#load-indicator');const retry=document.querySelector('#retry-load');
-async function boot(){
-  retry.hidden=true;document.querySelector('#showroom').dataset.state='loading';
-  try{showroom=await createShowroom({onProgress:value=>document.querySelector('#load-percent').textContent=`${value}%`,onError:fail});document.dispatchEvent(new CustomEvent('demo:config',{detail:config}));}
-  catch(error){fail(error);}
-}
-function fail(error){console.warn('[Nexa demo] Vista de respaldo:',error.message);document.querySelector('#showroom').dataset.state='error';document.querySelector('#load-percent').textContent='Vista previa';retry.hidden=false;indicator.style.opacity='1';}
-retry.addEventListener('click',()=>{showroom?.dispose();boot();});
-loadSavedDemo();boot();
-export function captureVehiclePoster(){return showroom?.capture();}
+loadSavedDemo();createPhotoJourney();

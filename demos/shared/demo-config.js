@@ -1,14 +1,14 @@
 export const DEMO_DEFAULTS = Object.freeze({
   brand: 'VÉRTICE AUTO', logo: '', primary: '#365ef5', background: '#090c13',
-  heroTitle: 'Tu próximo vehículo.\nDesde otro ángulo.',
-  heroDescription: 'Diseño que se descubre. Detalles que se sienten. Encuentra tu próxima historia al volante.',
-  modelName: 'Sport Coupé', modelSubtitle: 'Una nueva perspectiva del diseño.',
-  detailsTitle: 'Cada detalle\ncuenta.', detailsDescription: 'Acércate, cambia de perspectiva y descubre lo que hace único a este vehículo.',
-  exploreTitle: 'Encuentra\ntu estilo.', exploreDescription: 'Tómate tu tiempo. Gíralo, descubre sus líneas y elige el acabado que más va contigo.',
-  contactTitle: 'Conócelo\nen persona.', contactDescription: 'Cuéntanos cuándo te gustaría visitarnos. Nuestro equipo te ayudará a dar el siguiente paso.',
+  heroTitle: 'El camino empieza\ncon confianza.',
+  heroDescription: 'Vehículos seleccionados. Asesoría honesta. Un equipo que te acompaña en cada decisión.',
+  modelName: 'nuestros vehículos', modelSubtitle: 'Elige con tranquilidad. Conduce con confianza.',
+  detailsTitle: 'Todo empieza\nal volante.', detailsDescription: 'Imagina tu próximo trayecto. Nosotros te ayudamos a encontrar el vehículo que encaja con tu vida, con información clara y atención personal.',
+  exploreTitle: 'La diferencia\nestá en el respaldo.', exploreDescription: 'Profesionalismo para orientarte. Transparencia para decidir. Garantía con condiciones claras y por escrito para que sepas qué estás eligiendo.',
+  contactTitle: 'Tu próximo paso.\nBien acompañado.', contactDescription: 'Ven, conoce los vehículos y resuelve tus preguntas con un asesor. La mejor decisión empieza con una buena conversación.',
   whatsapp: '573132932194', address: 'Visítanos con cita previa', city: 'Colombia', hours: 'Lunes a sábado · Atención con cita',
-  spec1Label: 'Categoría', spec1Value: 'Deportivo', spec2Label: 'Diseño', spec2Value: 'Coupé',
-  spec3Label: 'Información', spec3Value: 'Consulta a un asesor', spec4Label: 'Disponibilidad', spec4Value: 'Solicita detalles'
+  spec1Label: 'Selección', spec1Value: 'Cuidada', spec2Label: 'Atención', spec2Value: 'Personalizada',
+  spec3Label: 'Garantía', spec3Value: 'Por escrito', spec4Label: 'Proceso', spec4Value: 'Transparente'
 });
 
 export const DEMO_FIELDS = Object.freeze([
