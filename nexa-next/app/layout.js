@@ -13,7 +13,10 @@ export const metadata = {
   title, description,
   alternates: {canonical: url},
   openGraph: {type: 'website', title, description, url, images: [url + 'assets/logo/nexa-logo.png']},
-  ...(integrated && {manifest: '/manifest.json', icons: {apple: '/assets/icons/apple-touch-icon.png'}}),
+  ...(integrated && {
+    manifest: '/manifest.json',
+    icons: {icon: '/icon.svg', apple: '/assets/icons/apple-touch-icon.png'},
+  }),
 };
 
 export const viewport = { themeColor: '#05060b' };
