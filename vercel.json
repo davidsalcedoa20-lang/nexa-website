@@ -1,4 +1,6 @@
 {
+  "buildCommand": "npm --prefix nexa-next ci --no-audit --no-fund && NEXA_STATIC=1 npm --prefix nexa-next run build && node scripts/assemble-public.mjs",
+  "outputDirectory": "nexa-next/out",
   "rewrites": [
     { "source": "/mcp", "destination": "https://aeulqdihlxsvznviyozk.supabase.co/functions/v1/nexa-mcp/mcp" },
     { "source": "/mcp/oauth/:path*", "destination": "https://aeulqdihlxsvznviyozk.supabase.co/functions/v1/nexa-mcp/oauth/:path*" },

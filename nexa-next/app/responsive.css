@@ -1,0 +1,125 @@
+@media (max-width:1100px) {
+  :root { --side:4.6vw }
+  .section-head { gap:1.2rem }
+  .section-head h2 { font-size:clamp(27px,3.4vw,37px) }
+  .campaigns { gap:10px }
+  article { padding:20px }
+  .campaigns h3 { font-size:21px }
+  .campaigns article:first-child h3 { font-size:26px }
+  .service { height:min(60svh,50vw) }
+  .services { --card:34vw; left:39% }
+  .shortcuts { gap:1.8vw }
+}
+@media (max-width:900px) {
+  .topbar nav { gap:18px; margin:0 }
+  .intro { max-width:34% }
+  .shortcuts { font-size:13px }
+  .shortcuts svg { width:30px }
+  .section-head > p { width:42% }
+  .services { --card:40vw }
+  .service { height:min(60svh,55vw); padding:26px }
+}
+@media (max-width:760px) {
+  :root { --side:6vw }
+  .topbar { height:70px; gap:18px }
+  .topbar .outline { margin-left:auto; font-size:12px; gap:1em; padding-left:1em }
+  .logo { width:82px }
+  .toggle { display:grid; align-content:center; gap:7px; height:44px; width:30px }
+  .toggle i { display:block; width:27px; height:1px; background:white; transition:transform .25s }
+  .open .toggle i:first-child { transform:translateY(4px) rotate(45deg) }
+  .open .toggle i:last-child { transform:translateY(-4px) rotate(-45deg) }
+  .topbar nav { display:none;position:absolute;top:100%;left:0;width:100%; padding:1.75rem var(--side) 2.5rem; background:#05050bf7; border-bottom:1px solid #fff2 }
+  .open .topbar nav { display:grid; gap:24px; font-size:22px; letter-spacing:-.04em }
+  .giant { top:20%; font-size:33vw; opacity:.072 }
+  .ray { width:170vw; height:285vw; top:-81vw;left:-93vw; filter:blur(5vw) }
+  .particles { width:min(112vw,60svh) }
+  .particle-field::before { content:''; position:absolute; inset:0 0 auto; height:36svh; background:linear-gradient(#020204 0% 76%,transparent);opacity:var(--cover,0) }
+  h1 { font-size:min(7.85vw,5.7svh); top:39%; line-height:1.24; text-shadow:0 2px 14px #000a }
+  h1 span+span { padding-left:1.22em }
+  .hero { padding-bottom:4.8svh }
+  .hero-bottom { display:block }
+  .intro { max-width:100%; width:100% }
+  .intro p { font-size:clamp(13px,3.65vw,16px); margin-bottom:2.6svh; max-width:27em }
+  .shortcuts { gap:0; justify-content:space-between; margin-top:4.6svh; padding-bottom:0; font-size:clamp(10px,2.78vw,14px); opacity:clamp(0,1.3 - 2.7 * var(--enter),1) }
+  .journey[data-past-intro] .shortcuts { visibility:hidden }
+  .shortcuts button { gap:.55em }
+  .shortcuts svg { width:2.45em; height:2.45em }
+  .shortcuts span { max-width:5.2em }
+  .shortcuts button:nth-child(2) span { max-width:7.2em }
+  .pill { padding:.84em 1.45em; font-size:13px }
+  .journey { height:365svh }
+  .services { left:var(--side); top:69%; --card:min(76vw,420px); --gap:18px }
+  h2 { font-size:clamp(29px,7.8vw,42px) }
+  .service-head { margin-bottom:3.4svh; gap:12px }
+  .controls { font-size:12px; gap:6px }
+  .controls button { width:32px; height:32px }
+  .controls span { margin-right:2px; white-space:nowrap }
+  .service { height:clamp(266px,39svh,410px); font-size:clamp(12px,1.66svh,16px); padding:clamp(20px,3svh,34px) }
+  .service.current strong { font-size:1.55em }
+  .service .arrow { font-size:1.4em; top:1.1em }
+  .items { padding-top:.7em;gap:.22em }
+  .section-head { display:block; margin-bottom:32px }
+  .section-head h2 { font-size:clamp(29px,7.8vw,42px) }
+  .section-head > p { width:100%; margin-top:1.3em }
+  .chapter { padding-left:0 }
+  .marketing { padding-top:clamp(72px,11svh,120px); padding-bottom:20px; scroll-margin-top:30svh }
+  .chapter .dock,.marketing .chapter .dock { width:min(64vw,32svh); left:50%; transform:translate(-50%,-50%) }
+  .campaigns { grid-template-columns:1fr; grid-template-rows:auto; gap:12px }
+  article:first-child h3 { font-size:26px; max-width:none }
+  article:first-child { grid-row:auto }
+  article { padding:26px 24px }
+  .orbit { margin:18vw -6vw 12vw }
+  .orbit svg { font-size:22px }
+  .banner { padding:22px 6.2vw 48px; scroll-margin-top:7svh }
+  .banner .dock { position:relative; top:auto; left:auto; transform:none; width:min(61vw,29svh); margin:0 auto 10px }
+  .banner h2 { font-size:clamp(24px,6.7vw,40px) }
+  .banner .pill,.detail .pill { font-size:clamp(11px,3.05vw,14px); gap:.75em }
+  .foot-main { display:grid;grid-template-columns:1fr 1fr; font-size:13px; column-gap:12px }
+  .foot-main>div:first-child { grid-column:1/-1 }
+  .foot-main p { margin-top:1.2em }
+  .end { margin-top:4em }
+}
+@media (max-width:355px) {
+  .controls span { display:none }
+  .services { --card:80vw }
+  .service-head { gap:6px }
+}
+@media (max-width:760px) and (max-height:710px) {
+  .services { top:67% }
+  .service { height:43svh; padding:16px 19px; font-size:12px }
+  .items { font-size:.9em; gap:0 }
+  .service .arrow { top:.8em }
+  .hero { padding-bottom:4svh }
+  .intro p { margin-bottom:2svh; line-height:1.45 }
+  .shortcuts { margin-top:3svh }
+  h1 { top:37% }
+}
+@media (orientation:landscape) and (max-height:590px) {
+  .topbar { height:50px }
+  .hero { padding-bottom:5svh }
+  .hero-bottom { display:flex }
+  .intro { max-width:43%; font-size:12px }
+  .intro p { font-size:12px; margin-bottom:10px }
+  .shortcuts { display:none }
+  h1 { top:39%; font-size:7svh }
+  .particles { width:76svh }
+  .particle-field::before { display:none }
+  .chapter { padding-left:31vw }
+  .chapter .dock,.marketing .chapter .dock { left:0; width:28vw; transform:translateY(-50%) }
+  .orbit { margin:7vw 0 4vw 32% }
+  .banner { padding:44px 3vw 44px 35vw }
+  .banner .dock { position:absolute; top:50%; left:2vw; width:29vw; transform:translateY(-50%); margin:0 }
+  .marketing,.banner { scroll-margin-top:6svh }
+  .services { top:54%; left:40%; --card:43vw }
+  .service-head { margin-bottom:3svh }
+  .service-head h2 { font-size:26px }
+  .service { height:64svh; padding:16px; font-size:clamp(10px,2.85svh,13px) }
+  .service.current strong { font-size:1.5em }
+  .service .arrow { top:.7em }
+  .items { gap:0 }
+  .pill { padding:.6em 1.4em }
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto }
+  *, *::before, *::after { animation:none!important; transition:none!important }
+}
