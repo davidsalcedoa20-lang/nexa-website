@@ -33,8 +33,13 @@
 .portal canvas,.portal-fallback {position:absolute; inset:0; display:block; width:100%;height:100%}
 .portal canvas {opacity:0; transition:opacity .45s}
 .portal.ready canvas {opacity:1}
-.portal.ready .portal-fallback {visibility:hidden}
-.portal-fallback img {position:absolute;top:50%;left:50%;width:26%;height:15%;object-fit:cover;object-position:top;border-radius:5px;border:1px solid #a5aaffaa;transform:translate(-50%,-50%) rotate(var(--turn)) translateY(-225%)}
+.portal-fallback {overflow:hidden;border-radius:50%}
+.portal.ready .portal-fallback {display:none}
+.portal-fallback>span {position:absolute;inset:0;animation:wheel 39s linear infinite;--w:23%;--h:5%;--radius:-890%}
+.portal-fallback>span:nth-child(2) {animation-duration:30s;animation-direction:reverse;--h:10%;--radius:-325%}
+.portal-fallback>span:nth-child(3) {animation-duration:25s;--w:12%;--h:4.6%;--radius:-490%}
+@keyframes wheel {to {transform:rotate(1turn)}}
+.portal-fallback img {position:absolute;top:50%;left:50%;width:var(--w);height:var(--h);object-fit:cover;object-position:top;border-radius:5px;border:1px solid #a5aaffaa;transform:translate(-50%,-50%) rotate(var(--turn)) translateY(var(--radius))}
 .catalog .portal .dock { top:50%; left:50%; width:46%; transform:translate(-50%,-50%) }
 
 /* Expanded, searchable gallery */

@@ -1,11 +1,17 @@
+const entrySeconds=1.85;
+const stepsPerSecond=.22;
+
 // One canvas moves into the dialog and returns to its original button on exit.
 export function startTour({el,target,stage,render,motion,projects,initial,select,show,close}) {
   const dialog=stage.closest('dialog');
-  const origin=render.begin();
   let rect=target.getBoundingClientRect();
   const abort=new AbortController();
   const {signal}=abort;
-  let items=projects,turn=initial,goal=turn,active=initial,tilt=0,pitch=0;
+  // Start a fraction of a panel early so the chosen project crosses the
+  // center of the viewport as the camera reaches the gallery.
+  let turn=initial-(motion.matches?0:entrySeconds*stepsPerSecond);
+  const origin=render.begin(initial,turn);
+  let items=projects,goal=turn,active=initial,tilt=0,pitch=0;
   let seconds=0,progress=motion.matches?1:0,leaving=false,hidden=false;
   let drag,frame,width,height,last,settle,auto=!motion.matches;
   const wrap=i=>(i%items.length+items.length)%items.length;
@@ -27,6 +33,7 @@ export function startTour({el,target,stage,render,motion,projects,initial,select
     dialog.dataset.spinning=String(auto);
     if(!auto) goal=Math.round(goal);
   }
+  motion.addEventListener('change',()=>{if(motion.matches) spin(false)},{signal});
   function move(by) {
     spin(false);
     clearTimeout(settle);
@@ -34,20 +41,20 @@ export function startTour({el,target,stage,render,motion,projects,initial,select
     pitch=0;
   }
   function draw(ms) {
-    const dt=last?Math.min(.16,(ms-last)/1000):0;
+    const dt=last?Math.max(0,Math.min(.16,(ms-last)/1000)):0;
     last=ms;
     if(leaving && progress<=0){close();return}
     frame=requestAnimationFrame(draw);
     if(hidden || !items.length || !dialog.open || document.querySelector('.detail')) return;
     seconds+=dt;
-    progress=motion.matches?(leaving?0:1):Math.max(0,Math.min(1,progress+dt*(leaving?-1.04:.535)));
+    progress=motion.matches?(leaving?0:1):Math.max(0,Math.min(1,progress+dt*(leaving?-1.04:1/entrySeconds)));
     const entered=progress===1;
     if(!entered || !dialog.hasAttribute('data-entered')) {
       dialog.style.setProperty('--sky',Math.min(1,progress*2.45));
       dialog.style.setProperty('--hud',Math.max(0,progress*4-3));
       dialog.toggleAttribute('data-entered',entered);
     }
-    if(entered && auto && items.length>1 && !drag) goal+=dt*.176;
+    if(auto && items.length>1 && !drag) goal+=dt*stepsPerSecond;
     const smooth=motion.matches?1:1-Math.exp(-dt*(drag?30:8));
     turn+=(goal-turn)*smooth;
     tilt+=(pitch-tilt)*smooth;
@@ -109,7 +116,7 @@ export function startTour({el,target,stage,render,motion,projects,initial,select
   listen('pointercancel',release);
   listen('pointerleave',()=>{if(!drag){pitch=0;render.pick(5,5)}});
   dialog.addEventListener('wheel',e=>{
-    if(hidden || items.length<2 || leaving || e.ctrlKey || e.target.tagName==='INPUT') return;
+    if(hidden || progress<1 || items.length<2 || leaving || e.ctrlKey || e.target.tagName==='INPUT') return;
     e.preventDefault();
     if(auto) spin(false);
     const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
@@ -129,7 +136,7 @@ export function startTour({el,target,stage,render,motion,projects,initial,select
     },
     exit(){
       if(hidden || !items.length || motion.matches) return close();
-      leaving=true;spin(false);pitch=0;
+      leaving=true;spin(false);goal=turn;pitch=0;
     },
     dispose(){
       abort.abort();clearTimeout(settle);cancelAnimationFrame(frame);observer.disconnect();

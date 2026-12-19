@@ -60,13 +60,16 @@ function createScene(T, canvas, context, images) {
     image.decode().then(()=>{if(!disposed) texture(image)})
       .catch(()=>failed.add(project)).finally(()=>pending.delete(project));
   }
-  function panel(parent,geo,index,light,aspect,focus=false) {
+  function panel(parent,geo,index,light,aspect,up) {
     const map=maps[index%maps.length];
     const img=map.image;
     const crop=Math.min(1,img.width/img.height/aspect);
     const material=new T.ShaderMaterial({
       transparent:true, side:T.DoubleSide,
-      uniforms:{photo:{value:map}, crop:{value:crop}, brightness:{value:light}, focus:{value:focus?1:0}},
+      uniforms:{
+        preview:{value:map},previewCrop:{value:crop},photo:{value:map},crop:{value:crop},
+        upright:{value:up},blend:{value:0},brightness:{value:light},focus:{value:0}
+      },
       vertexShader:`
         varying vec2 st;
         varying float sideX;
@@ -77,15 +80,20 @@ function createScene(T, canvas, context, images) {
           gl_Position=projectionMatrix*p;
         }`,
       fragmentShader:`
-        uniform sampler2D photo;
-        uniform float crop, brightness, focus;
+        uniform sampler2D preview, photo;
+        uniform float previewCrop, crop, upright, blend, brightness, focus;
         varying vec2 st;
         varying float sideX;
         void main(){
           vec2 q=abs(st-.5)*vec2(1.85,1.)-vec2(.903,.478);
           float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.022;
           if(d>0.) discard;
-          vec3 img=texture2D(photo,vec2(st.x,1.-(1.-st.y)*crop)).rgb;
+          vec3 img=vec3(0.);
+          if(blend<1.) img=texture2D(preview,vec2(st.x,1.-(1.-st.y)*previewCrop)).rgb;
+          if(blend>0.){
+            vec2 uv=.5+(st-.5)*upright;
+            img=mix(img,texture2D(photo,vec2(uv.x,1.-(1.-uv.y)*crop)).rgb,blend);
+          }
           vec3 rim=mix(vec3(.17,.55,1.),vec3(1.,.15,.78),smoothstep(-280.,280.,sideX));
           float edge=1.-smoothstep(.0,.018,-d);
           float haze=exp(d*16.);
@@ -106,7 +114,7 @@ function createScene(T, canvas, context, images) {
   const mainCount=Math.min(8,Math.max(7,maps.length));
   const mainHeight=350*(tau/mainCount)*.946/1.6;
   const rowSpacing=mainHeight/2+64+14;
-  function ribbon(count,radius,height,depth,phase,light,offset,level) {
+  function ribbon(count,radius,height,depth,phase,light,offset,level,speed) {
     const band=new T.Group();
     group.add(band);
     const span=tau/count;
@@ -119,7 +127,7 @@ function createScene(T, canvas, context, images) {
         const r=radius+(v-.5)*height*up;
         return [r*Math.cos(a),r*Math.sin(a),depth+22*Math.cos(2.6*(u-.5))+(v-.5)*up*20+14*Math.sin(i*5.)];
       });
-      const mesh=panel(band,geo,wrap((i>=count/2?i-count:i)+offset,maps.length),light,span*radius/height);
+      const mesh=panel(band,geo,wrap((i>=count/2?i-count:i)+offset,maps.length),light,span*radius/height,up);
       const base=geo.attributes.position.array.slice();
       const wall=new Float32Array(base.length);
       const uv=geo.attributes.uv;
@@ -127,24 +135,23 @@ function createScene(T, canvas, context, images) {
         const a=theta-(uv.getX(j)-.5)*span*.946*up;
         wall.set([350*Math.cos(a),350*Math.sin(a),level*rowSpacing+wallHeight*(uv.getY(j)-.5)*up],j*3);
       }
-      Object.assign(mesh.userData,{base,wall,up,flipped:false});
+      Object.assign(mesh.userData,{base,wall});
       mesh.frustumCulled=false;
     }
-    return {band,span,phase,level};
+    return {band,span,front:Math.PI/2-phase,level,speed};
   }
   // Stagger the upper and lower rows so different designs flank the center.
   const stagger=count=>Math.min(3,Math.floor((count-2)/2));
-  const rear=ribbon(10,474,54,-118,1.5,.63,stagger(maps.length),1);
-  const main=ribbon(mainCount,342,135,-12,1.72+tau/mainCount,.94,0,0);
-  const inner=ribbon(10,239,43,-64,1.14,.68,-stagger(maps.length),-1);
+  // Negative Z rotation moves the top of the wheel to the right.
+  const rear=ribbon(10,474,54,-118,1.5,.63,stagger(maps.length),1,-.16);
+  const main=ribbon(mainCount,342,135,-12,1.72+tau/mainCount,.94,0,0,.21);
+  const inner=ribbon(10,239,43,-64,1.14,.68,-stagger(maps.length),-1,-.25);
   const rings=[rear,main,inner];
-  const cover=panel(group,surface(T,(u,v)=>{
-    const a=(u-.5)*1.18;
-    return [346*Math.sin(a), (v-.5)*193+35*(1-Math.cos(a))*5, 204*(1-Math.cos(a))];
-  }),0,1.08,2.02,true);
-  cover.position.set(-223,-234,110);
-  cover.rotation.z=-.39;
-  cover.rotation.y=-.12;
+  function rowCursor(ring,turn,initial){
+    if(!ring.level) return turn;
+    const travel=(turn-initial)*main.span;
+    return ring.level*.38+travel*(ring.speed/main.speed)/ring.span;
+  }
 
   // A shallow field of luminous grains marks the floor beneath the screens.
   const dustGeo=new T.BufferGeometry();
@@ -189,16 +196,6 @@ function createScene(T, canvas, context, images) {
       mesh.geometry.boundingSphere=null;
     }
   }
-  // The lower thumbnails face the reader outside the portal. Turn their
-  // textures upright once the camera looks past them, keeping the mesh intact.
-  function orient(mesh,inside) {
-    const data=mesh.userData;
-    if(data.up>0 || data.flipped===inside) return;
-    const uv=mesh.geometry.attributes.uv;
-    for(let i=0;i<uv.array.length;i++) uv.array[i]=1-uv.array[i];
-    uv.needsUpdate=true;
-    data.flipped=inside;
-  }
   function pick(x,y) {
     ray.setFromCamera({x,y:-y},camera);
     const hit=ray.intersectObjects(group.children,true).find(h=>h.object.isMesh && h.object.visible)?.object;
@@ -213,14 +210,12 @@ function createScene(T, canvas, context, images) {
     camera.rotation.x=0; camera.updateProjectionMatrix();
     group.rotation.z=0;
     dust.visible=false;
-    cover.visible=true;
-    cover.scale.setScalar(1);
     fold(0);
     selected=null;
     for(const {band} of rings) for(const mesh of band.children){
-      orient(mesh,false);
       const {map,light,crop}=mesh.userData;
       const u=mesh.material.uniforms;
+      u.blend.value=0;
       mesh.visible=true;
       mesh.userData.index=Number(map.image.dataset.project);
       u.photo.value=map;u.brightness.value=light;u.crop.value=crop;u.focus.value=0;
@@ -231,19 +226,24 @@ function createScene(T, canvas, context, images) {
   return {
     pick,reset,
     resize(w,h=w){renderer.setSize(w,h,false)},
-    render(t,x,y,lift){
+    render(t,x,y){
       group.rotation.x=.035+y*.12;
       group.rotation.y=.035+x*.13;
-      rear.band.rotation.z=t*.055;
-      main.band.rotation.z=.105*Math.sin(t*.32)+x*.045;
-      inner.band.rotation.z=-t*.075;
-      cover.position.z=110+Math.sin(t*1.1)*10+lift*42;
+      for(const {band,speed} of rings) band.rotation.z=t*speed;
       renderer.render(scene,camera);
     },
-    begin(){
+    begin(initial,turn){
       selected=null;
-      for(const ring of rings) ring.from=ring.band.rotation.z%tau;
-      return {x:group.rotation.x,y:group.rotation.y};
+      // Align each row with the next slot in its own direction. Reindex the
+      // panels instead of spinning the whole wheel back to its starting angle.
+      for(const ring of rings){
+        const {band,front,span,speed}=ring;
+        const direction=Math.sign(speed);
+        const anchor=rowCursor(ring,turn,initial);
+        ring.from=(band.rotation.z%tau-front)/span;
+        ring.shift=direction*Math.ceil(direction*(ring.from-anchor)+.12);
+      }
+      return {x:group.rotation.x,y:group.rotation.y,initial};
     },
     fly({width,height,rect,origin,progress,turn,tilt,items,seconds}){
       const ratio=width/height;
@@ -251,6 +251,8 @@ function createScene(T, canvas, context, images) {
       const unfold=ease((progress-.21)/.46);
       const flight=ease((progress-.07)/.72);
       const inside=ease((progress-.48)/.52);
+      // Blend from the original wheel to upright previews as the rows unfold.
+      const blend=ease((progress-.47)/.23);
       const view=Math.max(.56,Math.min(1.24,.99/ratio))*8/mainCount;
       const tan=mix(.2783*height/rect.width,view,ease((progress-.18)/.69));
       camera.fov=Math.atan(tan)*360/Math.PI;
@@ -261,30 +263,31 @@ function createScene(T, canvas, context, images) {
       group.rotation.x=origin.x*(1-center);
       group.rotation.y=origin.y*(1-center);
       fold(unfold);
-      cover.scale.setScalar(1-ease(progress/.35));
-      cover.visible=progress<.35;
       dust.visible=progress>.14;
       dust.material.uniforms.amount.value=unfold;
       dust.material.uniforms.time.value=seconds;
       const used=new Set(maps);
-      for(const {band,phase,level,span,from} of rings){
+      for(const ring of rings){
+        const {band,front,level,span,from,shift}=ring;
         const slots=band.children.length;
-        const cursor=turn*main.span/span+level*.38;
-        const end=Math.PI/2-phase+cursor*span;
-        const start=end+Math.atan2(Math.sin(from-end),Math.cos(from-end));
-        band.rotation.z=mix(start,end,ease(progress))+.86*Math.sin(progress*Math.PI);
-        band.children.forEach((mesh,i)=>{
+        const cursor=rowCursor(ring,turn,origin.initial);
+        const end=cursor+shift;
+        const start=from+Math.round((end-from)/slots)*slots;
+        band.rotation.z=front+mix(start,end,ease(progress))*span;
+        band.children.forEach((mesh,physical)=>{
           // Recycle only on the far side of the cylinder so the visitor
           // can keep turning through catalogs larger than the physical ring.
+          const i=physical-shift;
           const slot=i+Math.round((cursor-i)/slots)*slots;
           const dist=Math.abs(slot-cursor);
           const index=wrap(slot+level*stagger(items.length),items.length);
           const item=items[index];
           const u=mesh.material.uniforms;
           const {light,map,crop}=mesh.userData;
-          orient(mesh,progress>.71);
-          if(progress<.57){
+          u.blend.value=blend;
+          if(!blend){
             mesh.visible=true;u.photo.value=map;u.brightness.value=light;u.crop.value=crop;
+            u.focus.value=0;
             return;
           }
           mesh.visible=items.length>=5 || (!level && slot>=Math.round(turn)-Math.floor((items.length-1)/2) && slot<=Math.round(turn)+Math.floor(items.length/2));
@@ -298,8 +301,8 @@ function createScene(T, canvas, context, images) {
           const aspect=level?1.62:1.6;
           u.crop.value=Math.min(1,photo.image.width/photo.image.height/aspect);
           const focus=level?0:1-ease(dist);
-          u.focus.value=focus;
-          u.brightness.value=mesh===selected?1.15:level ? .77 : .84+focus*.24;
+          u.focus.value=focus*blend;
+          u.brightness.value=mesh===selected?1.15:mix(light,level ? .77 : .84+focus*.24,blend);
         });
       }
       if(textures.size>maps.length+32) for(const [key,map] of textures){
@@ -327,15 +330,15 @@ export default function Portal({setEngine,launch}) {
     let tour=null;
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     let stopped=false,started=false,visible=false,render,frame;
-    let x=0,y=0,dx=0,dy=0,lift=0,hover=0,last=0,t=0;
+    let x=0,y=0,dx=0,dy=0,last=0,t=0;
     function draw(ms) {
       if(!visible || !render || stopped || tour) return;
       if(!motion.matches) frame=requestAnimationFrame(draw);
-      if(ms-last<32 && !motion.matches) return;
-      if(!hover) t+=Math.min((ms-last)/1000,.06);
+      if(ms-last<15 && !motion.matches) return;
+      if(!motion.matches && last) t+=Math.min((ms-last)/1000,.16);
       last=ms;
-      x+=(dx-x)*.12; y+=(dy-y)*.12; lift+=(hover-lift)*.12;
-      render.render(motion.matches?0:t,x,y,lift);
+      x+=(dx-x)*.12; y+=(dy-y)*.12;
+      render.render(motion.matches?0:t,x,y);
     }
     function restart() {
       cancelAnimationFrame(frame);
@@ -351,10 +354,8 @@ export default function Portal({setEngine,launch}) {
       const r=target.getBoundingClientRect();
       dx=2*(e.clientX-r.left)/r.width-1;
       dy=2*(e.clientY-r.top)/r.height-1;
-      hover=1;
-      render?.pick(dx,dy);
     }
-    function reset(){dx=dy=hover=0;if(!tour) render?.pick(0,0)}
+    function reset(){dx=dy=0}
     async function load() {
       started=true;
       const [T, ...images]=await Promise.all([import('three'),...sample.map(async (p,i)=>{
@@ -380,7 +381,7 @@ export default function Portal({setEngine,launch}) {
             target.appendChild(el);
             render.reset();
             resize();
-            render.render(motion.matches?0:t,x,y,lift);
+            render.render(motion.matches?0:t,x,y);
           }
         };
       }});
@@ -420,8 +421,14 @@ export default function Portal({setEngine,launch}) {
   }
   return <button ref={canvas} className="portal" onClick={open} aria-label="Abrir portafolio 3D" aria-haspopup="dialog">
     <span className="dock" aria-hidden="true"/>
-    <span className="portal-fallback" aria-hidden="true">{sample.slice(0,8).map((p,i)=>
-      <img key={p.image} data-project={i} loading="lazy" alt="" src={'/catalogo/'+p.image+'.webp'} style={{'--turn':(360*i/Math.min(8,sample.length))+'deg'}}/>
-    )}</span>
+    <span className="portal-fallback" aria-hidden="true">
+      {[10,7,10].map((count,row)=><span key={row}>
+        {Array.from({length:count},(_,i)=>{
+          const index=(i+2*row)%sample.length;
+          return <img key={i} data-project={index} loading="lazy" alt="" src={'/catalogo/'+sample[index].image+'.webp'}
+            style={{'--turn':(360*i/count)+'deg'}}/>;
+        })}
+      </span>)}
+    </span>
   </button>;
 }
