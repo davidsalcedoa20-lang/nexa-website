@@ -43,6 +43,7 @@
 .nx-actions{position:absolute;bottom:0;width:100%;display:flex;align-items:center;justify-content:space-between;font-size:calc(var(--nx-p)*.034);font-weight:500}
 .nx-actions span{width:61%;height:calc(var(--nx-p)*.083);display:flex;gap:.5em;align-items:center;justify-content:center;border:1px solid #fff;border-radius:999px;transition:background .22s}
 .nx-actions svg{width:.73em}
+.nx-actions time{font:inherit;letter-spacing:inherit;font-variant-numeric:tabular-nums}
 .nx-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;border:1.5px solid #fff;border-radius:50%;aspect-ratio:1;width:33%;color:white;background:#0808127a;transition:background .22s}
 .nx-play svg{width:40%;height:auto;transform:translateX(4%)}
 .nx-paper:is(:hover,:has(.nx-watch:focus-visible)) :is(.nx-play,.nx-actions span){background:color-mix(in srgb,var(--accent) 65%,transparent)}

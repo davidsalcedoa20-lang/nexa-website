@@ -1,7 +1,7 @@
 // Each entry has a matching MP4 and WebP poster in public/libro.
 const projects = [
-  {id:'dron',name:'Pilotaje de dron',text:'El paisaje desde otra perspectiva.',seconds:16,focus:.65},
-  {id:'evento',name:'Cubrimiento de eventos',text:'La energía del escenario y del público.',seconds:16},
+  {id:'dron',name:'Pilotaje de dron',text:'El paisaje desde otra perspectiva.',seconds:16,focus:.55},
+  {id:'evento',name:'Cubrimiento de eventos',text:'La energía del escenario y del público.',seconds:16,zoom:1.78,focusY:.675},
   {id:'marca',name:'Videos de marca',text:'Una historia detrás de cada taza.',seconds:16,zoom:1.48,focus:.44},
   {id:'montaje',name:'Posproducción',text:'Color y ritmo en cada corte.',seconds:16},
 ];
@@ -23,7 +23,7 @@ export function mountBook(host) {
     return `<div class="nx-sheet nx-card${index%2?' nx-pink':''}${right?' nx-right':''}">
       <span class="nx-poster">
         <img src="/libro/${id}.webp" alt="" draggable="false" decoding="async"
-          style="object-position:${100*(item.focus??.5)}% center;transform:scale(${item.zoom||1})">
+          style="object-position:${100*(item.focus??.5)}% center;transform-origin:50% ${100*(item.focusY??.5)}%;transform:scale(${item.zoom||1})">
         <span class="nx-play">${play}</span>
       </span>
       <div class="nx-info"><b${name.includes(' de ')?'':' class="nx-single"'}>${name.replace(' de ','<br>de ')}</b><small>${text}</small>
@@ -62,7 +62,7 @@ export function mountBook(host) {
   function render(i) {
     index=i;
     const closed=i<0,mobile=phone.matches;
-    const name=n=>n<0?'Abrir portafolio':'Ver video de '+projects[n]?.name;
+    const name=n=>n<0?'Abrir portafolio':'Ver video, '+projects[n]?.name;
     const link=n=>projects[n]||n<0?'<button type="button" class="nx-watch" data-id="'+n+'" aria-label="'+name(n)+'"></button>':'';
     host.toggleAttribute('data-closed',closed);
     desk.style.removeProperty('--nx-offset');

@@ -52,7 +52,7 @@ export function printPage(item, picture, width, height, mobile, right) {
   c.strokeStyle=accent;
   c.lineWidth=1.5;
   c.globalAlpha=.5;
-  for(const [x,y] of (right?[[38,-64],[206,h+104]]:[[962,-64],[794,h+104]])){
+  for(const [x,y] of (right?[[38,-96],[206,h+132]]:[[962,-96],[794,h+132]])){
     for(let i=0;i<8;i++){
       c.beginPath();
       c.arc(x,y,118+i*16,0,Math.PI*2);
@@ -70,7 +70,7 @@ export function printPage(item, picture, width, height, mobile, right) {
   c.fillStyle='#080910';c.fillRect(px,py,w,ph);
   c.shadowColor='transparent';
   c.beginPath();c.rect(px,py,w,ph);c.clip();
-  c.drawImage(picture,px+(w-iw)*(item.focus??.5),py+(ph-ih)*.5,iw,ih);
+  c.drawImage(picture,px+(w-iw)*(item.focus??.5),py+(ph-ih)*(item.focusY??.5),iw,ih);
   c.restore();
   c.strokeStyle='#f8f7ff';c.lineWidth=3;
   c.strokeRect(px,py,w,ph);

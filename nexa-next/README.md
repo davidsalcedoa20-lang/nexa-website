@@ -30,7 +30,7 @@ La hoja se curva desde la esquina que tomas. Un arrastre corto y lento la devuel
 
 El diseño Sala de cine alterna afiches con detalles azules y fucsias. Pulsa el afiche o «Ver video» para reproducir la pieza en su formato original. Al cerrar el reproductor se detiene la reproducción y se conserva la página actual. Las cuatro piezas iniciales son fragmentos de 16 segundos de material de Nexa.
 
-Los campos opcionales `focus` y `zoom` de cada proyecto ajustan solo el encuadre del afiche. Usa un valor de 0 a 1 para el punto de interés horizontal y un aumento de 1 o más para el zoom.
+Los campos opcionales `focus`, `focusY` y `zoom` de cada proyecto ajustan solo el encuadre del afiche. Usa valores de 0 a 1 para los puntos de interés horizontal y vertical y un aumento de 1 o más para el zoom.
 
 Para cambiar o agregar una pieza, guarda el video MP4 y la portada WebP en `public/libro/` con el mismo nombre base. En `app/libro.js` actualiza la lista `projects` con ese nombre en `id`, el título en `name`, la descripción en `text` y la duración en `seconds`. El orden de la lista define el de las páginas. El componente `app/portafolio.js` conecta el libro con React y `app/libro.css` controla el diseño.
 
