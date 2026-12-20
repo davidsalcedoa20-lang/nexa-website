@@ -1,8 +1,8 @@
 // Each entry has a matching MP4 and WebP poster in public/libro.
 const projects = [
-  {id:'dron',name:'Pilotaje de dron',text:'El paisaje desde otra perspectiva.',seconds:16},
+  {id:'dron',name:'Pilotaje de dron',text:'El paisaje desde otra perspectiva.',seconds:16,focus:.65},
   {id:'evento',name:'Cubrimiento de eventos',text:'La energía del escenario y del público.',seconds:16},
-  {id:'marca',name:'Videos de marca',text:'Una historia detrás de cada taza.',seconds:16},
+  {id:'marca',name:'Videos de marca',text:'Una historia detrás de cada taza.',seconds:16,zoom:1.48,focus:.44},
   {id:'montaje',name:'Posproducción',text:'Color y ritmo en cada corte.',seconds:16},
 ];
 const duration = seconds => [Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
@@ -20,11 +20,14 @@ export function mountBook(host) {
     if(index<0) return '<div class="nx-sheet nx-cover"><img src="/nexa.png" alt=""><span>Portafolio audiovisual</span></div>';
     if(!item) return '<div class="nx-sheet nx-cover"></div>';
     const {id,name,text,seconds}=item;
-    return `<div class="nx-sheet${right?' nx-right':''}">
-      <img src="/libro/${id}.webp" alt="" draggable="false" decoding="async">
-      <span class="nx-play">${play}</span>
-      <div class="nx-info"><b>${name}</b><small>${text}</small>
-        <time datetime="PT${seconds}S">${duration(seconds)}</time>
+    return `<div class="nx-sheet nx-card${index%2?' nx-pink':''}${right?' nx-right':''}">
+      <span class="nx-poster">
+        <img src="/libro/${id}.webp" alt="" draggable="false" decoding="async"
+          style="object-position:${100*(item.focus??.5)}% center;transform:scale(${item.zoom||1})">
+        <span class="nx-play">${play}</span>
+      </span>
+      <div class="nx-info"><b${name.includes(' de ')?'':' class="nx-single"'}>${name.replace(' de ','<br>de ')}</b><small>${text}</small>
+        <span class="nx-actions"><span>${play} Ver video</span><time datetime="PT${seconds}S">${duration(seconds)}</time></span>
       </div>
     </div>`;
   };
@@ -59,7 +62,7 @@ export function mountBook(host) {
   function render(i) {
     index=i;
     const closed=i<0,mobile=phone.matches;
-    const name=n=>n<0?'Abrir portafolio':'Reproducir '+projects[n]?.name;
+    const name=n=>n<0?'Abrir portafolio':'Ver video de '+projects[n]?.name;
     const link=n=>projects[n]||n<0?'<button type="button" class="nx-watch" data-id="'+n+'" aria-label="'+name(n)+'"></button>':'';
     host.toggleAttribute('data-closed',closed);
     desk.style.removeProperty('--nx-offset');

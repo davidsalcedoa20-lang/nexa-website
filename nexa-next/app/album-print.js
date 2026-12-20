@@ -3,7 +3,7 @@
 const font = '"Plus Jakarta Sans Variable", sans-serif';
 const pad = n => String(n).padStart(2,'0');
 
-export function printPage(item, picture, width, height, mobile) {
+export function printPage(item, picture, width, height, mobile, right) {
   const canvas=document.createElement('canvas');
   const scale=Math.min(3,Math.max(1.75,devicePixelRatio),1600/Math.max(width,height));
   canvas.width=Math.round(width*scale);
@@ -36,47 +36,111 @@ export function printPage(item, picture, width, height, mobile) {
     c.fillText('PORTAFOLIO AUDIOVISUAL',width/2,height*.81);
     return canvas;
   }
-  const s=Math.max(width/picture.naturalWidth,height/picture.naturalHeight);
-  const w=picture.naturalWidth*s,h=picture.naturalHeight*s;
-  c.drawImage(picture,(width-w)/2,(height-h)/2,w,h);
-  fill(c.createLinearGradient(0,height,0,0),[
-    [0,'#030308f5'],[.16,'#030308be'],[.56,'#03030800'],[1,'#07091a08']
-  ]);
-  const r=Math.max(19,Math.min(40,width*(mobile ? .089:.065)));
-  c.save();
-  c.translate(width/2,height*(mobile ? .43:.46));
-  c.beginPath();
-  c.arc(0,0,r,0,2*Math.PI);
-  c.fillStyle='#09091978';
-  c.shadowColor='#03020740';c.shadowBlur=r*.32;c.fill();c.shadowBlur=0;
-  c.strokeStyle='#ffffffee';c.lineWidth=Math.max(1.2,r*.049);c.stroke();
-  c.beginPath();
-  c.moveTo(-r*.19,-r*.32);c.lineTo(r*.33,0);c.lineTo(-r*.19,r*.32);
-  c.closePath();
-  c.fillStyle=c.strokeStyle='#fff';c.lineWidth=r*.065;c.lineJoin='round';
-  c.stroke();c.fill();
-  c.restore();
+  const layout=cinemaLayout(mobile,right);
+  const {posterX,copyX,buttonW,buttonH,buttonY,playR}=layout;
+  // Draw at a common reference width so the artwork scales with the paper.
+  const h=height*1000/width;
+  c.scale(width/1000,width/1000);
+  const accent=right?'#ff18aa':'#1479ff';
+  const graphite=c.createLinearGradient(0,0,160,h);
+  graphite.addColorStop(0,'#26262d');
+  graphite.addColorStop(1,'#131319');
+  c.fillStyle=graphite;
+  c.fillRect(0,0,1000,h);
+  c.fillStyle=c.createPattern(paperGrain(),'repeat');
+  c.fillRect(0,0,1000,h);
+  c.strokeStyle=accent;
+  c.lineWidth=1.5;
+  c.globalAlpha=.5;
+  for(const [x,y] of (right?[[38,-64],[206,h+104]]:[[962,-64],[794,h+104]])){
+    for(let i=0;i<8;i++){
+      c.beginPath();
+      c.arc(x,y,118+i*16,0,Math.PI*2);
+      c.stroke();
+    }
+  }
+  c.globalAlpha=1;
 
-  const left=width*(mobile ? .063:.068);
-  const bottom=height*(mobile ? .916:.908);
-  const size=Math.max(mobile?11:9,Math.min(20,width*(mobile ? .0365:.030)));
-  const duration=pad(Math.floor(item.seconds/60))+':'+pad(item.seconds%60);
-  c.fillStyle='#f7f7fd';
-  c.font='450 '+size+'px '+font;
-  c.textAlign='right';c.fillText(duration,width-left,bottom);
-  const max=width-2*left-c.measureText(duration).width-size*.85;
-  c.textAlign='left';
+  // Only crop the poster. The cinema plays the original video at its own ratio.
+  const w=344,ph=h*(mobile ? .65:.747),px=posterX-w/2,py=(h-ph)/2;
+  const scaleToFill=Math.max(w/picture.naturalWidth,ph/picture.naturalHeight)*(item.zoom||1);
+  const iw=picture.naturalWidth*scaleToFill,ih=picture.naturalHeight*scaleToFill;
+  c.save();
+  c.shadowColor='#0009';c.shadowBlur=width*.025;c.shadowOffsetY=width*.012;
+  c.fillStyle='#080910';c.fillRect(px,py,w,ph);
+  c.shadowColor='transparent';
+  c.beginPath();c.rect(px,py,w,ph);c.clip();
+  c.drawImage(picture,px+(w-iw)*(item.focus??.5),py+(ph-ih)*.5,iw,ih);
+  c.restore();
+  c.strokeStyle='#f8f7ff';c.lineWidth=3;
+  c.strokeRect(px,py,w,ph);
+  c.beginPath();c.arc(posterX,h*.5,playR,0,Math.PI*2);
+  c.fillStyle='#08091585';c.fill();c.stroke();
+  triangle(c,posterX,h*.5,playR*.33);
+
+  const max=468;
+  c.fillStyle=accent;
+  c.fillRect(copyX,h*(mobile ? .235:.19),right?324:294,9);
+  const title=item.name.split(/ (?=de )/);
+  const headlineSize=mobile?86:91;
+  c.font='720 '+headlineSize+'px '+font;
+  c.letterSpacing='-4px';
+  const textWidth=Math.max(...title.map(line=>c.measureText(line).width));
+  const size=Math.min(headlineSize,headlineSize*max/textWidth);
+  c.font='720 '+size+'px '+font;
+  c.letterSpacing=(-.046*size)+'px';
+  c.fillStyle='#fff';
+  const mid=h*.374;
+  title.forEach((line,i)=>c.fillText(line,copyX,mid+size*(.36+(i-(title.length-1)/2)*1.07),max));
+  c.fillStyle='#f1f1f4';
+  c.letterSpacing='-.65px';
+  const body=mobile?44:38;
+  c.font='450 '+body+'px '+font;
   const lines=[''];
   for(const word of item.text.split(' ')){
     const line=lines.at(-1),candidate=line?line+' '+word:word;
     if(line&&c.measureText(candidate).width>max)lines.push(word);
     else lines[lines.length-1]=candidate;
   }
-  const start=bottom-size*1.34*(lines.length-1);
-  lines.forEach((line,i)=>c.fillText(line,left,start+i*size*1.34));
-  const titleSize=width*(mobile ? .073:.056);
-  c.fillStyle='#fff';c.letterSpacing=(-titleSize*.036)+'px';
-  c.font='580 '+titleSize+'px '+font;
-  c.fillText(item.name,left,start-size*1.82,width-2*left);
+  lines.forEach((line,i)=>c.fillText(line,copyX,h*(mobile ? .528:.584)+i*body*1.24,max));
+
+  const y=h*buttonY;
+  c.lineWidth=2.6;
+  c.beginPath();c.roundRect(copyX,y-buttonH/2,buttonW,buttonH,buttonH/2);c.stroke();
+  triangle(c,copyX+buttonW*.19,y,buttonH*.135);
+  c.fillStyle='#fff';
+  c.textBaseline='middle';
+  c.font='550 '+(mobile?39:34)+'px '+font;
+  c.fillText('Ver video',copyX+buttonW*.303,y,buttonW*.59);
+  c.textAlign='right';
+  c.font='450 '+(mobile?39:34)+'px '+font;
+  c.fillText(pad(Math.floor(item.seconds/60))+':'+pad(item.seconds%60),copyX+max,y);
   return canvas;
+}
+
+export function cinemaLayout(mobile,right){
+  return {posterX:right?761:239,copyX:right?72:460,playR:mobile?73:56,
+    buttonW:mobile?312:284,buttonH:mobile?113:83,buttonY:mobile ? .747:.79};
+}
+
+function triangle(c,x,y,r){
+  c.beginPath();c.moveTo(x-r*.66,y-r);c.lineTo(x+r,y);c.lineTo(x-r*.66,y+r);c.closePath();
+  c.fillStyle='#fff';c.fill();
+}
+
+let grain;
+function paperGrain(){
+  if(grain)return grain;
+  grain=document.createElement('canvas');
+  grain.width=grain.height=192;
+  const c=grain.getContext('2d');
+  const pixels=c.createImageData(192,192);
+  let seed=47;
+  for(let i=0;i<pixels.data.length;i+=4){
+    seed=(seed*16807)%2147483647;
+    pixels.data.fill(seed%2?255:0,i,i+3);
+    pixels.data[i+3]=seed%15;
+  }
+  c.putImageData(pixels,0,0);
+  return grain;
 }

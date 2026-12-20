@@ -3,7 +3,7 @@ import {
   Vector2, Vector4, WebGLRenderer
 } from 'three';
 import { leafGeometry, shapeLeaf, binding } from './album-geometry';
-import { printPage } from './album-print';
+import { cinemaLayout, printPage } from './album-print';
 
 const vertex=`
   uniform vec2 extent;
@@ -30,6 +30,7 @@ const paper=`
   uniform vec4 turn;
   uniform vec2 extent;
   uniform float moving, highlight, lifted, mobile;
+  uniform vec4 playArea, action;
   varying vec3 lightNormal;
   varying vec2 ink;
   varying vec3 pos;
@@ -49,9 +50,12 @@ const paper=`
       float boundary=side*(cos(sweep*3.141593)-.17*turn.y);
       float shadow=1.-smoothstep(boundary-.09-.11*turn.y,boundary+.04+.2*turn.y,u);
       color*=1.-turn.y*(.48*shadow+.36*exp(-u*4.8));
-      float radius=mix(.064,.089,mobile);
-      float play=1.-smoothstep(radius-.004,radius,length(vec2(st.x-.5,(st.y-.54-.03*mobile)*(extent.y-.39))));
-      color+=highlight*.10*play*vec3(.48,.46,1.);
+      vec2 point=vec2(st.x,(1.-st.y)*(extent.y-.39));
+      float disk=length(point-vec2(playArea.x,.5*(extent.y-.39)))-playArea.y;
+      vec2 d=point-action.xy;
+      d.x-=clamp(d.x,-action.z,action.z);
+      float control=1.-smoothstep(-.004,0.,min(disk,length(d)-action.w));
+      color+=highlight*control*mix(vec3(.04,.22,.54),vec3(.52,.04,.3),playArea.z);
     } else {
       float sheen=pow(max(dot(normalDir,normalize(vec3(-.58,.22,.8))),0.),15.);
       vec3 tint=mix(vec3(.46,.64,1.),vec3(1.,.58,.80),smoothstep(-.5,.5,pos.x));
@@ -112,6 +116,7 @@ export function createAlbum(canvas,projects,pictures) {
       const material=new ShaderMaterial({
         side:DoubleSide,vertexShader:vertex,fragmentShader,
         uniforms:{...common,bias:{value:bias},moving:{value:moving?1:0},hard:{value:0},
+          playArea:{value:new Vector4()},action:{value:new Vector4()},
           lifted:{value:0},highlight:{value:0},face:{value:null},reverseInk:{value:null}}
       });
       const obj=new Mesh(geo,material);
@@ -126,6 +131,12 @@ export function createAlbum(canvas,projects,pictures) {
     return {
       show(visible) { surface.visible=rim.visible=visible; },
       print(front,back=front){
+        if(!moving){
+          const pink=front%2===1;
+          const {posterX,playR,copyX,buttonW,buttonH,buttonY}=cinemaLayout(single,pink);
+          params.playArea.value.set(posterX/1000,playR/1000,Number(pink),0);
+          params.action.value.set((copyX+buttonW/2)/1000,buttonY*height/width,(buttonW-buttonH)/2000,buttonH/2000);
+        }
         params.face.value=texture(front);
         params.reverseInk.value=texture(back);
         params.hard.value=rim.material.uniforms.hard.value=front<0?1:0;
@@ -161,7 +172,7 @@ export function createAlbum(canvas,projects,pictures) {
   function texture(index){
     const key=projects[index]?index:-1;
     if(!art.has(key)){
-      const print=printPage(projects[key],pictures.get(key),width,height,single);
+      const print=printPage(projects[key],pictures.get(key),width,height,single,key%2===1);
       const map=new CanvasTexture(print);
       map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
       art.set(key,map);
