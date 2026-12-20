@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { services, marketing, contact, demoContact } from './content';
 import Catalog from './catalog';
+import PortafolioAudiovisual from './portafolio';
 import Particles from './particles';
 import { measureJourney, sampleJourney } from './journey';
 
@@ -21,10 +22,18 @@ function Header() {
   const [open, setOpen] = useState(false);
   const [hide, setHide] = useState(false);
   const [past, setPast] = useState(false);
+  const [book, setBook] = useState(false);
   const [web, setWeb] = useState(false);
   const toggle = useRef(null);
   useEffect(()=>{
-    const observer=new IntersectionObserver(([entry])=>setWeb(entry.intersectionRatio>.65),{threshold:.65});
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries) {
+        const visible=entry.intersectionRatio>=.65;
+        if(entry.target.id==='web') setWeb(visible);
+        else setBook(visible);
+      }
+    },{threshold:.65});
+    observer.observe(document.getElementById('portafolio-audiovisual'));
     observer.observe(document.getElementById('web'));
     return ()=>observer.disconnect();
   },[]);
@@ -52,12 +61,13 @@ function Header() {
       window.removeEventListener('keydown', key);
     };
   }, [open]);
-  return <header className={(past ? 'past ' : '') + (open ? 'open' : web ? 'in-catalog' : hide ? 'hidden' : '')}
+  const active=book?'audiovisual':web?'web':null;
+  return <header className={(past ? 'past ' : '') + (open ? 'open' : active ? 'in-catalog' : hide ? 'hidden' : '')}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
     onClick={e => { if(e.target.closest('a')) setOpen(false); }}>
     <div className="wrap topbar">
       <Logo/>
-      <nav id="nav" aria-label="Principal">{sections.map(([id,name]) => <a key={id} href={'#'+id} aria-current={web && id==='web'?'location':undefined}>{name}</a>)}</nav>
+      <nav id="nav" aria-label="Principal">{sections.map(([id,name]) => <a key={id} href={'#'+id} aria-current={active===id?'location':undefined}>{name}</a>)}</nav>
       <a className="outline" href="#contacto">Hablemos <span><Arrow/></span></a>
       <button className="toggle" ref={toggle} aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-controls="nav" aria-expanded={open} onClick={()=>setOpen(!open)}><i/><i/></button>
     </div>
@@ -113,7 +123,7 @@ function Journey({show}) {
     function schedule() { if(!raf) raf = requestAnimationFrame(update); }
     measure();
     const observer = new ResizeObserver(measure);
-    [main, box, screen, ...main.querySelectorAll('.chapter, .banner, .orbit')].forEach(el=>observer.observe(el));
+    [main, box, screen, ...main.querySelectorAll('.chapter, .banner, .orbit, .nx-album')].forEach(el=>observer.observe(el));
     window.addEventListener('scroll',schedule,{passive:true});
     return ()=> {
       cancelAnimationFrame(raf);
@@ -259,7 +269,12 @@ export default function Home() {
   const [entry,show]=useState(null);
   return <>
     <Header/>
-    <main><Journey show={show}/><Catalog show={show}/><Marketing/></main>
+    <main>
+      <Journey show={show}/>
+      <PortafolioAudiovisual/>
+      <Catalog show={show}/>
+      <Marketing/>
+    </main>
     <Footer/>
     {entry && <Details entry={entry} close={()=>show(null)}/>}
   </>;

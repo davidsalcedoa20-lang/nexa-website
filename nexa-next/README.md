@@ -22,6 +22,14 @@ La sección Desarrollo web presenta sitios, tiendas en línea y aplicaciones mó
 
 El portafolio incluye Majesté Parfums, Clarena, ATLAS, USTA, Orbit, PureSmile y AURELIA. «Ver demo» abre cada sitio en una pestaña nueva, bajo `/demos/<plantilla>/`. El visitante puede consultar a Nexa por WhatsApp con el nombre y el enlace de la plantilla. Las demos públicas funcionan independientemente de los proyectos originales.
 
+## Portafolio audiovisual
+
+Después de Posproducción, el [libro de proyectos](https://www.nexaorigin.com/#portafolio-audiovisual) muestra dos páginas en escritorio y una en celular vertical. Se abre al entrar en pantalla. Puedes pasar las hojas arrastrando, deslizando el dedo o usando las flechas en pantalla y del teclado. Con movimiento reducido aparece abierto y cambia de página sin animación.
+
+Cada página abre un video. Al cerrar el reproductor se detiene la reproducción y se conserva la página actual. Las cuatro piezas iniciales son fragmentos de 16 segundos de material de Nexa.
+
+Para cambiar o agregar una pieza, guarda el video MP4 y la portada WebP en `public/libro/` con el mismo nombre base. En `app/libro.js` actualiza la lista `projects` con ese nombre en `id`, el título en `name`, la descripción en `text` y la duración en `seconds`. El orden de la lista define el de las páginas. El componente `app/portafolio.js` conecta el libro con React y `app/libro.css` controla el diseño.
+
 ## Agregar plantillas
 
 1. Guarda la captura de portada en `public/catalogo/` en formato WebP, preferiblemente a 1200 × 750 píxeles. Actualiza la captura si cambia la portada.
