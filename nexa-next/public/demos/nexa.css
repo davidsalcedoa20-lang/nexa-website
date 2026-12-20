@@ -1,0 +1,82 @@
+/* Shared contact link. Keep each demo's own controls within reach. */
+#nexa-demo {
+  --edge-gap: clamp(14px, 2vw, 26px);
+  position: fixed;
+  z-index: 35;
+  bottom: calc(var(--edge-gap) + env(safe-area-inset-bottom));
+  right: calc(var(--edge-gap) + env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: auto;
+  min-height: 46px;
+  padding: 7px 16px 7px 9px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  background: linear-gradient(#141225, #100e1d) padding-box,
+              linear-gradient(115deg, #70c5ff, #9671ff 53%, #fb79c6) border-box;
+  box-shadow: 0 5px 22px #0b092433;
+  color: #fff;
+  text-align: left;
+  text-decoration: none;
+  text-transform: none;
+  font: 600 13px/1.25 system-ui, sans-serif;
+  letter-spacing: -.012em;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+#nexa-demo svg {
+  display: block;
+  box-sizing: border-box;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #238dff 0%, #7c46eb 60%, #d549a2);
+  color: white;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+#nexa-demo span { font: inherit; color: inherit; letter-spacing: inherit; }
+#nexa-demo:focus-visible { outline: 3px solid #599fff; outline-offset: 3px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #nexa-demo:hover { transform: translateY(-3px); box-shadow: 0 7px 25px #6647d16b; }
+}
+#nexa-demo:is([data-demo="atlas"], [data-demo="puresmile"]) {
+  right: auto;
+  left: calc(var(--edge-gap) + env(safe-area-inset-left));
+}
+#nexa-demo[data-demo="aurelia"] { right: calc(86px + env(safe-area-inset-right)); }
+#nexa-demo[data-demo="orbit"] { bottom: calc(76px + env(safe-area-inset-bottom)); }
+#nexa-demo[data-demo="majeste"] { bottom: calc(5.25% + 40px + env(safe-area-inset-bottom)); right: var(--margin); }
+body:has(#nexa-demo[data-demo="clarena"]) :is(.visit, .left-cards) {
+  bottom: max(var(--page), calc(86px + env(safe-area-inset-bottom)));
+}
+body:has(#nexa-demo[data-demo="clarena"]) footer { padding-bottom: 92px; }
+@media (max-width: 760px), (max-height: 500px) {
+  #nexa-demo { font-size: 11px; gap: 7px; padding: 6px 12px 6px 7px; min-height: 44px; }
+  #nexa-demo span { max-width: 105px; }
+  #nexa-demo[data-demo="orbit"] span { max-width: 90px; }
+  body:has(#nexa-demo[data-demo="clarena"]) :is(.visit, .left-cards) { bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 720px), (max-aspect-ratio: 4/5) {
+  #nexa-demo[data-demo="aurelia"] { right: calc(65px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); }
+  body:has(#nexa-demo[data-demo="aurelia"]) .hero { height: max(600px, calc(100svh - 64px - env(safe-area-inset-bottom))); }
+  body:has(#nexa-demo[data-demo="atlas"]) .hero { min-height: 615px; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 760px) and (max-height: 800px) {
+  body:has(#nexa-demo[data-demo="puresmile"]) #home { min-height: 566px; }
+  body:has(#nexa-demo[data-demo="aurelia"]) .copy { top: 49%; }
+  body:has(#nexa-demo[data-demo="aurelia"]) .copy p { margin: 10px auto; }
+  body:has(#nexa-demo[data-demo="aurelia"]) h1 { font-size: min(9.5vw, 5svh); }
+}
+@media (max-width: 760px), (max-aspect-ratio: 11/10) {
+  #nexa-demo[data-demo="majeste"] { right: 50%; translate: 50% 0; bottom: calc(10px + env(safe-area-inset-bottom)); width: max-content; }
+  #nexa-demo[data-demo="majeste"] span { max-width: none; }
+  #showroom .intro { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  #showroom .gallery { height: min(66svh, 133vw, calc(100svh - var(--nav) - 208px)); min-height: 364px; }
+  body.detail:has(#nexa-demo) { padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
+}

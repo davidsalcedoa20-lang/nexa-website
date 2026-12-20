@@ -20,13 +20,20 @@ El desplazamiento controla cuánto se ha formado cada figura. Al detenerse, los 
 
 La sección Desarrollo web presenta sitios, tiendas en línea y aplicaciones móviles y de escritorio. El anillo 3D se inspira en [la galería circular del segundo reel](https://www.instagram.com/reel/DgXlXriykbn/). El anillo exterior y el interior giran en sentido horario y el central en sentido antihorario. Al pulsar «Ver portafolio» o una miniatura, las tres bandas se despliegan alrededor de la cámara. Las filas superior e inferior se mueven hacia la derecha y la central hacia la izquierda. Puedes pausar el giro, arrastrar con el dedo o el mouse, usar la rueda o las flechas y pulsar una imagen para ver la ficha. Al cerrar el portafolio, la cámara vuelve a la sección. Con movimiento reducido, la vista se abre directamente y el giro automático empieza en pausa. En dispositivos sin WebGL 2 se abre la cuadrícula.
 
-El portafolio reúne siete sitios de Nexa en el orden de la selección original. Majesté Parfums abre el recorrido, seguido de Clarena, ATLAS, USTA, Orbit, PureSmile y AURELIA. Puedes buscar por sector, nombre o función. Las portadas se cargan desde el proyecto local. «Abrir sitio» lleva a la versión de Sites en una pestaña nueva y requiere una cuenta de ChatGPT con acceso. Los permisos de los sitios se gestionan en Sites.
+El portafolio incluye Majesté Parfums, Clarena, ATLAS, USTA, Orbit, PureSmile y AURELIA. «Ver demo» abre cada sitio en una pestaña nueva, bajo `/demos/<plantilla>/`. El visitante puede consultar a Nexa por WhatsApp con el nombre y el enlace de la plantilla. Las demos públicas funcionan independientemente de los proyectos originales.
 
 ## Agregar plantillas
 
 1. Guarda la captura de portada en `public/catalogo/` en formato WebP, preferiblemente a 1200 × 750 píxeles. Actualiza la captura si cambia la portada.
-2. Agrega un objeto a `projects` en `app/content.js`. Usa un nombre de archivo único sin extensión en `image` y completa `name`, `type`, `feature`, `text` y `url`. Usa `restricted: true` si el sitio requiere acceso con ChatGPT.
-3. Abre «Ver portafolio» y comprueba la búsqueda, la ficha y el destino de «Abrir sitio». El orden de los objetos define el orden del catálogo. «Ver portafolio» comienza en la primera plantilla. La vista previa carga hasta 16 imágenes. Dentro de la sala, los paneles que quedan detrás de la cámara se reutilizan para que todas las propuestas se puedan recorrer. La cuadrícula y la búsqueda incluyen el catálogo completo.
+2. Agrega un objeto a `projects` en `app/content.js`. Completa `name`, `type`, `feature` y `text`. El campo `image` identifica el archivo sin extensión y la carpeta de la demo. El orden de los objetos define el orden de la sala y de la cuadrícula.
+3. Exporta la versión estática a una carpeta privada fuera del repositorio. Revisa el código y los recursos de la demo antes de publicarla. Comprueba los formularios, las conexiones externas y los enlaces de contacto. Usa datos de ejemplo.
+4. Ejecuta la importación y comprueba la búsqueda, la ficha, «Ver demo» y el mensaje de WhatsApp en una ventana privada.
+
+## Actualizar una demo
+
+Desde `nexa-next`, ejecuta `node scripts/sync-demos.mjs <carpeta-de-exportaciones> majeste` con la nueva versión. El script busca `majeste/dist` o `majeste/.sites-checkout/dist`, copia los archivos públicos a `public/demos/majeste` e incorpora el enlace de contacto. Omite el último argumento para procesar todo el catálogo. El estilo compartido está en `public/demos/nexa.css`.
+
+Revisa los cambios, actualiza la portada si corresponde y vuelve a desplegar Nexa. Los cambios del proyecto privado se importan de forma explícita. La publicación de Nexa utiliza las copias ya incluidas en el repositorio.
 
 ## Contenidos
 

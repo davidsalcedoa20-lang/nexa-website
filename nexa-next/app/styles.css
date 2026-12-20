@@ -145,7 +145,6 @@ dialog::backdrop { background:#000b; backdrop-filter:blur(8px) }
 .detail-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:1.6em }
 .detail-actions .pill + .pill { background:transparent; box-shadow:none; border-color:#fff5 }
 .detail-actions .pill + .pill:hover { background:#ffffff14 }
-#site-access { margin-top:.9em; font-size:14px }
 .detail img { width:100%; display:block; margin-top:1.6em; border-radius:8px }
 .close { position:sticky; top:12px; float:right; display:grid; place-items:center; width:38px; height:38px; background:#161420; font-size:24px; line-height:1; z-index:2 }
 .close:hover { background:#433584 }

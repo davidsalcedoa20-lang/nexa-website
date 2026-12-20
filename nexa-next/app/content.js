@@ -28,40 +28,33 @@ export const services = [
 export const projects = [
   {
     name: 'Majesté Parfums', image: 'majeste', type: 'Perfumería', feature: 'Colección interactiva',
-    url: 'https://majeste-night-collection.davidsalcedoa2-0.chatgpt.site/', restricted: true,
     text: 'Cinco fragancias de The Night Collection se presentan en vitrinas iluminadas. Selecciona un frasco para descubrir su perfume.',
   },
   {
     name: 'Clarena', image: 'clarena', type: 'Centro médico', feature: 'Citas y especialistas',
-    url: 'https://clarena-medical-center.davidsalcedoa2-0.chatgpt.site/', restricted: true,
     text: 'Recorre la clínica, conoce al equipo médico y explora los servicios antes de reservar una cita.',
   },
   {
     name: 'ATLAS', image: 'atlas', type: 'Ortopedia', feature: 'Anatomía 3D',
-    url: 'https://atlas-orthopedic-motion.davidsalcedoa2-0.chatgpt.site/', restricted: true,
     text: 'Una columna vertebral en 3D acompaña el recorrido por el instituto de ortopedia, sus especialistas y su tecnología.',
   },
   {
     name: 'USTA', image: 'usta', type: 'Agencia creativa', feature: 'Partículas 3D',
-    url: 'https://usta-flight.davidsalcedoa2-0.chatgpt.site/', restricted: true,
     text: 'Un cohete formado por partículas en movimiento abre la presentación de los proyectos de esta agencia digital.',
   },
   {
     name: 'Orbit', image: 'orbit', type: 'Portafolio', feature: 'Galería 360°',
-    url: 'https://orbit-portfolio.davidsalcedoa2-0.chatgpt.site/', restricted: true,
     text: 'Gira el anillo de proyectos digitales para explorar el portafolio en 3D o cambia al índice para buscar un proyecto.',
   },
   {
     name: 'PureSmile', image: 'puresmile', type: 'Odontología', feature: 'Tratamientos y citas',
-    url: 'https://puresmile-dental.davidsalcedoa2-0.chatgpt.site/', restricted: true,
     text: 'Un modelo de un diente muestra su anatomía e introduce los tratamientos, la tecnología y la reserva de citas del estudio dental.',
   },
   {
     name: 'AURELIA', image: 'aurelia', type: 'Óptica', feature: 'Montaje interactivo',
-    url: 'https://aurelia-eyewear.davidsalcedoa2-0.chatgpt.site/', restricted: true,
     text: 'Descubre cómo se ensamblan las gafas de carey y metal, desde las primeras piezas hasta la montura dentro del estuche.',
   },
-];
+].map(project => ({ ...project, url: '/demos/' + project.image + '/' }));
 
 export const marketing = [
   ['Campañas en Meta Ads', 'Elegimos el objetivo, el público y el presupuesto de tus anuncios en Facebook e Instagram. Probamos versiones de cada pieza para identificar cuál genera más consultas o ventas.'],
@@ -69,6 +62,14 @@ export const marketing = [
   ['Medición y optimización', 'Configuramos los eventos de conversión y revisamos el costo por resultado. Con esos datos ajustamos los anuncios, la segmentación y la inversión.'],
 ];
 
+const whatsapp = 'https://wa.me/573132932194?text=';
+
 export function contact(topic) {
-  return 'https://wa.me/573132932194?text=' + encodeURIComponent('Hola, Nexa. Quiero hablar sobre ' + topic + '.');
+  return whatsapp + encodeURIComponent('Hola, Nexa. Quiero hablar sobre ' + topic + '.');
+}
+
+export function demoContact({ name, url }) {
+  return whatsapp + encodeURIComponent(
+    'Hola, Nexa. Quiero una página como esta (' + name + '). ¿Me pueden cotizar el desarrollo?\nhttps://www.nexaorigin.com' + url
+  );
 }

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="/demos/puresmile/">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PureSmile — Dental Care</title>
+<meta name="description" content="Explore the PureSmile dental studio, its treatments and the digital scan experience.">
+<link rel="preload" as="image" href="turn/000.webp">
+<link rel="preload" as="font" href="art/light.ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+
+<meta name="robots" content="noindex">
+<link rel="icon" href="/nexa.png">
+<meta property="og:title" content="PureSmile · Portafolio de Nexa">
+<meta property="og:description" content="Un modelo de un diente muestra su anatomía e introduce los tratamientos, la tecnología y la reserva de citas del estudio dental.">
+<meta property="og:image" content="https://www.nexaorigin.com/catalogo/puresmile.webp">
+<link rel="stylesheet" href="/demos/nexa.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="tooth" viewBox="0 0 50 56"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"><path d="M30 10C21 10 17 1 9 6 1 10 3 20 6 27c3 7 4 23 10 24 6 1 3-20 9-20s3 21 9 20c5-1 7-18 10-26 2-6 2-11 0-15M24 7c3-1 6-3 9-3"/><path d="M39 1Q38 9 31 10q7 1 8 9 1-8 8-9-7-1-8-9Z" fill="currentColor" stroke-width="1.1"/></g></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15.2 15.2 6 6"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 3h16q2 0 2 2v11q0 2-2 2h-9l-6 4v-4H4q-2 0-2-2V5q0-2 2-2Z" fill="currentColor" stroke="none"/><path d="M7 9h10m-10 3h7" stroke="#b39575"/></symbol>
+</defs></svg>
+<header>
+<a class="logo" href="#home"><svg><use href="#tooth"/></svg><span>PureSmile<small>Dental Care</small></span></a>
+<nav id="nav"><a href="#home">Home</a><a href="#treatments">Treatments</a><a href="#technology">Technology</a><a href="#about">About</a></nav>
+<div class="tools"><button class="pill" data-book>Book Now</button><button data-search aria-label="Search"><svg><use href="#search"/></svg></button><button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button></div>
+</header>
+<main>
+<section id="home">
+<div class="copy"><h1>A Better Smile<br>Begins Here.</h1><p>Advanced dental care with precision,<br>comfort and modern technology.</p><button class="pill" data-book>Book Dental Care <span>↗</span></button></div>
+<div class="scene">
+<div class="luster"></div>
+<img class="base" src="art/stand.webp" alt="">
+<div class="shadow"></div>
+<div class="orbit rear"></div>
+<img id="molar" src="turn/000.webp" alt="Pearl white molar rotating to reveal its internal structure">
+<div class="orbit front"></div>
+<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+<button id="surface" class="tag">Enamel<br>Outer layer</button><button id="inside" class="tag">Dentin &amp; pulp<br>Explore inside</button>
+</div>
+</section>
+<section id="treatments">
+<h2>Dental Services</h2>
+<div class="slider"><button class="prev" aria-label="Previous services">‹</button><div id="services"></div><button class="next" aria-label="Next services">›</button></div>
+</section>
+<section id="technology">
+<div class="scanner">
+<div class="techCopy"><small>Premium technology</small><h2>Precision <br>Technology</h2><p>Explore the scan, from the surface of a single tooth to the full smile.</p><button class="pill" data-book>Book Consultation</button></div>
+<div class="display">
+<div class="scanStage">
+<div class="viewport">
+<div class="ruler"></div><div class="ruler r2"></div>
+<div class="data"><span>PURESMILE / 3D<br>MODEL 01</span><span>DIGITAL SCAN<br>LIVE PREVIEW</span></div>
+<div class="specimen"><img src="turn/000.webp" class="solid" alt="Molar"><img class="mesh" src="art/wire.webp" alt="Molar wireframe"></div>
+<div class="beam"></div>
+<div class="data bottom"><span id="count">00%</span><span>ENAMEL<br>SCAN</span></div>
+<input type="range" min="0" max="100" value="0" id="sweep" aria-label="Tooth scan position">
+</div>
+<div class="modes"><button aria-label="View wireframe" data-scan="100"><span>Mesh</span><img src="art/wire.webp" alt=""></button><button aria-label="View surface" data-scan="0"><span>Surface</span><img src="turn/000.webp" alt=""></button></div>
+</div>
+<div class="smileStage"><div class="smile"><img src="art/smile.png" alt="Illustration of a smile"><img class="shine" src="art/smile.png" alt=""><i></i></div><input id="compare" aria-label="Smile brightness comparison" type="range" min="0" max="100" value="50"></div>
+</div></div>
+</section>
+<div class="interlude"><h2>Smile Transformation</h2><p>Explore the details that shape a smile.</p></div>
+<section id="about">
+<div class="cards">
+<article><h3>Comfort</h3><div class="art"><img src="art/smile.png" alt=""><i></i></div><button data-detail="0">Learn More</button></article>
+<article><h3>Precision</h3><div class="art"><img src="turn/056.webp" alt="Cross section of a molar"></div><button data-detail="1">Our Technology</button></article>
+<article><h3>Personalized<br>Care</h3><div class="art"><img src="turn/000.webp" alt=""></div><button data-detail="2">Learn More</button></article>
+</div>
+</section>
+<section id="contact">
+<img src="art/smile.png" alt="">
+<svg class="arc" viewBox="0 0 800 300" aria-hidden="true"><path d="M48 62C184 355 610 355 752 62" pathLength="1"/><path d="M24 82Q41 67 67 54M732 54Q756 62 775 88" pathLength="1"/></svg>
+<div><small>Premium dental care</small><h2>Your Smile. Our Precision.</h2><p>Book Your Consultation</p><button class="pill" data-book>Book Your Consultation <span>↗</span></button></div>
+</section>
+</main>
+<footer><a class="logo" href="#home"><svg><use href="#tooth"/></svg><span>PureSmile<small>Dental Care</small></span></a><div><a href="#home">Home</a><a href="#treatments">Treatments</a><a href="#technology">Technology</a><a href="#about">About</a></div><button class="pill" data-book>Book Now</button><small>PureSmile · Interactive concept. Illustrations are simulated. No live bookings.</small></footer>
+<button id="help" aria-label="Help"><svg><use href="#chat"/></svg></button>
+<dialog><button id="close" aria-label="Close">×</button><div id="panel"></div></dialog>
+
+<a id="nexa-demo" lang="es" data-demo="puresmile" href="https://wa.me/573132932194?text=Hola%2C%20Nexa.%20Quiero%20una%20p%C3%A1gina%20como%20esta%20(PureSmile).%20%C2%BFMe%20pueden%20cotizar%20el%20desarrollo%3F%0Ahttps%3A%2F%2Fwww.nexaorigin.com%2Fdemos%2Fpuresmile%2F" target="_blank" rel="noopener noreferrer"
+  aria-label="Quiero una página como esta. Consultar a Nexa por WhatsApp sobre PureSmile en otra pestaña">
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+    <path d="M3.7 17.1a9.5 9.5 0 1 1 3.4 3.2l-5 1.5z"/>
+    <path fill="currentColor" stroke="none" d="M8.4 6.9c.3-.1.7 0 .9.4l1 2.3c.1.4-.2.8-.9 1.5.8 1.6 2 2.8 3.8 3.5l1.1-1.3c.2-.2.5-.2.8-.1l2.1 1c.4.2.4.5.3 1-.2 1.4-1.8 2.4-3.3 2-4.4-1.2-7.5-4.9-7.7-7.6-.1-1.1.9-2.7 1.9-2.7"/>
+  </svg>
+  <span>Quiero una página como esta</span>
+</a>
+</body></html>

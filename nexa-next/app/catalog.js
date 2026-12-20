@@ -86,7 +86,8 @@ function Templates({ close, show, initial, engine }) {
           <button aria-label="Plantilla siguiente" disabled={count<2} onClick={()=>tour.current?.move(1)}>→</button>
         </div>
         <div aria-live="polite"><h3>{current.name}</h3><p>{current.type} · {current.feature}</p></div>
-        <button className="pill" onClick={()=>{tour.current?.pause();show(current)}}>Ver diseño <span aria-hidden="true">↗</span></button>
+        <a className="pill" href={current.url} target="_blank" rel="noopener noreferrer"
+          onClick={()=>tour.current?.pause()}>Ver demo <span aria-hidden="true">↗</span></a>
       </div>
       {count>1 && <p className="gesture">↔　Arrastra para girar · Toca una plantilla para ampliarla</p>}
     </div>}

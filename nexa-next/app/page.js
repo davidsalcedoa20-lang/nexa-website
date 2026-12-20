@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { services, marketing, contact } from './content';
+import { services, marketing, contact, demoContact } from './content';
 import Catalog from './catalog';
 import Particles from './particles';
 import { measureJourney, sampleJourney } from './journey';
@@ -247,11 +247,9 @@ function Details({entry, close}) {
       <h2 id="detail-title">{name}</h2>
       <p>{entry.text || entry.detail}</p>
       <div className="detail-actions">
-        {entry.url && <a className="pill" href={entry.url} target="_blank" rel="noopener noreferrer"
-          aria-describedby={entry.restricted?'site-access':undefined}>Abrir sitio</a>}
-        <a className="pill" target="_blank" rel="noopener noreferrer" href={contact(entry.image?'una página como '+name:entry.title.toLowerCase())}>Consultar por WhatsApp <Arrow/></a>
+        {entry.url && <a className="pill" href={entry.url} target="_blank" rel="noopener noreferrer">Ver demo <Arrow/></a>}
+        <a className="pill" target="_blank" rel="noopener noreferrer" href={entry.image?demoContact(entry):contact(entry.title.toLowerCase())}>Consultar por WhatsApp <Arrow/></a>
       </div>
-      {entry.restricted && <p id="site-access">Para abrir el sitio completo necesitas una cuenta de ChatGPT con acceso.</p>}
       {entry.image && <img alt={'Portada de '+name} src={'/catalogo/'+entry.image+'.webp'}/>}
     </div>
   </dialog>;
