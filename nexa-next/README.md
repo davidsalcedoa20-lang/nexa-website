@@ -26,6 +26,8 @@ El portafolio incluye Majesté Parfums, Clarena, ATLAS, USTA, Orbit, PureSmile y
 
 Después de Posproducción, el [libro de proyectos](https://www.nexaorigin.com/#portafolio-audiovisual) muestra dos páginas en escritorio y una en celular vertical. Se abre al entrar en pantalla. Puedes pasar las hojas arrastrando, deslizando el dedo o usando las flechas en pantalla y del teclado. Con movimiento reducido aparece abierto y cambia de página sin animación.
 
+La hoja se curva desde la esquina que tomas. Un arrastre corto y lento la devuelve a su lugar. La portada es más rígida que las páginas interiores. El navegador carga la vista 3D al acercarse al libro y usa una animación CSS si WebGL 2 no está disponible.
+
 Cada página abre un video. Al cerrar el reproductor se detiene la reproducción y se conserva la página actual. Las cuatro piezas iniciales son fragmentos de 16 segundos de material de Nexa.
 
 Para cambiar o agregar una pieza, guarda el video MP4 y la portada WebP en `public/libro/` con el mismo nombre base. En `app/libro.js` actualiza la lista `projects` con ese nombre en `id`, el título en `name`, la descripción en `text` y la duración en `seconds`. El orden de la lista define el de las páginas. El componente `app/portafolio.js` conecta el libro con React y `app/libro.css` controla el diseño.

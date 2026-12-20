@@ -31,7 +31,7 @@ export function mountBook(host) {
   host.innerHTML = `<div class="nx-lens" aria-hidden="true"></div><div class="nx-coffee" aria-hidden="true"></div><div class="nx-pencil" aria-hidden="true"></div>
     <div class="nx-wrap">
       <h2 id="nx-book-title">Portafolio <em>audiovisual</em></h2>
-      <div class="nx-scene"><div class="nx-desk">
+      <div class="nx-scene"><canvas class="nx-surface" aria-hidden="true"></canvas><div class="nx-desk">
         <div class="nx-paper nx-l"></div><div class="nx-paper nx-r"></div>
         <div class="nx-film" aria-hidden="true"></div>
       </div></div>
@@ -75,6 +75,9 @@ export function mountBook(host) {
     if(restoreFocus) get('.nx-watch')?.focus({ preventScroll:true });
     restoreFocus=false;
     turn=null;
+    stage.style.removeProperty('--nx-shadow-shift');
+    stage.style.removeProperty('--nx-shadow-start');
+    sizeBook();
   }
   function watch(n) {
     const {id,name}=projects[n];
@@ -92,55 +95,116 @@ export function mountBook(host) {
   listen(get('.nx-cinema button'),'click',()=>cinema.close());
   listen(cinema,'click',e=>{ if(e.target===cinema)cinema.close() });
   listen(cinema,'close',()=>{ video.pause();video.removeAttribute('src');video.load() });
-  // Build one leaf with two printed sides and a continuous, fixed-length spine.
-  // Each band rotates around the preceding edge, preserving the paper width.
-  function prepare(target) {
+  // A single optional WebGL surface sits over the semantic buttons. If the
+  // context is unavailable, a two-sided CSS leaf still turns about the spine.
+  const canvas=get('.nx-surface');
+  const hover={left:0,right:0,anchor:-1,playLeft:0,playRight:0};
+  let book=null, pending=null, hoverRaf=0, width=0, height=0;
+  function releaseRenderer(){
+    host.removeAttribute('data-surface');
+    book?.dispose();pending?.dispose();book=pending=null;
+  }
+  listen(canvas,'webglcontextlost',releaseRenderer);
+  function paint(){
+    if(!book)return;
+    try{
+      book.draw(index,turn,hover);
+      host.setAttribute('data-surface','');
+    }catch(error){
+      releaseRenderer();
+      console.warn('Libro 3D',error);
+    }
+  }
+  function sizeBook(){
+    if(turn)return;
+    width=right.offsetWidth;height=right.offsetHeight;
+    if(pending){book=pending;pending=null}
+    if(!book||!width||!height)return;
+    book.size(width,height,phone.matches);
+    paint();
+  }
+  function clearHover(){
+    cancelAnimationFrame(hoverRaf);hoverRaf=0;
+    hover.left=hover.right=hover.playLeft=hover.playRight=0;
+  }
+  function hoverAt(e){
+    if(!book||turn||gesture||motion.matches||index<0||e?.pointerType==='touch')return;
+    const box=stage.getBoundingClientRect();
+    const u=e?(e.clientX-box.left)/box.width:.5, v=e?(e.clientY-box.top)/box.height:.5;
+    const x=phone.matches?u:u*2-1;
+    const canLift=possible(move(x<0?-1:1));
+    const corner=canLift?clamp((Math.abs(x)-.64)/.30)*clamp((Math.abs(v-.5)-.18)/.25):0;
+    const side=x<0?'left':'right';
+    const targets={left:0,right:0,playLeft:0,playRight:0};
+    if(e){
+      if(corner>0)hover.anchor=v>.5?-1:1;
+      targets[side]=corner;
+      targets[side==='left'?'playLeft':'playRight']=1-corner;
+    }
+    cancelAnimationFrame(hoverRaf);
+    const approach=()=>{
+      let changing=false,dirty=false;
+      for(const key in targets){
+        const gap=targets[key]-hover[key];
+        dirty ||= gap!==0;
+        changing ||= Math.abs(gap)>.01;
+        hover[key]+=Math.abs(gap)>.01?gap*.25:gap;
+      }
+      if(dirty)paint();
+      hoverRaf=changing?requestAnimationFrame(approach):0;
+    };
+    hoverRaf=requestAnimationFrame(approach);
+  }
+  listen(stage,'pointerleave',()=>{
+    if(gesture&&!gesture.dir)gesture=null;
+    hoverAt(null);
+  });
+  function prepare(target,grip=-.87) {
     clearTimeout(timer);
     const from=index,lo=Math.min(from,target),hi=Math.max(from,target);
     const mobile=phone.matches,cover=lo<0;
-    const w=right.offsetWidth,count=mobile?20:28,du=w/count;
-    const front=page(cover||mobile?lo:lo+1,true);
-    const back=mobile?'':page(hi);
-    const pieces=document.createDocumentFragment(),strips=[];
-    host.classList.add('nx-turning'); host.removeAttribute('data-closed');
+    const lift=from<target?hover.right:hover.left;
+    clearHover();
+    host.classList.add('nx-turning');host.removeAttribute('data-closed');
     left.innerHTML=mobile||cover?'':page(lo);
     right.innerHTML=page(mobile?hi:hi+1,true);
-    for(let i=0;i<count;i++){
-      const strip=document.createElement('div');
-      strip.className='nx-strip';strip.style.width=du+0.8+'px';
-      strip.innerHTML='<div class="nx-part">'+front+'</div>'+(mobile?'':'<div class="nx-part nx-back">'+back+'</div>');
-      strip.firstChild.firstChild.style.left=-i*du+'px';
-      if(!mobile) strip.lastChild.firstChild.style.left=-(count-1-i)*du+'px';
-      strips.push(strip);pieces.append(strip);
-    }
-    film.replaceChildren(pieces);
-    turn={from,target,strips,du,count,cover,mobile,progress:0};
+    const front=page(cover||mobile?lo:lo+1,true);
+    film.innerHTML='<div class="nx-part">'+front+'</div><div class="nx-part nx-back">'+page(hi)+'</div>';
+    turn={from,target,cover,mobile,progress:0,grip,lift};
     draw(0);
   }
   function draw(progress) {
-    const {from,target,strips,du,count,cover,mobile}=turn;
+    const {from,target,cover,mobile}=turn;
     turn.progress=progress;
     const t=from<target?progress:1-progress;
-    let x=0,z=1;
+    const wave=Math.sin(t*Math.PI);
     if(cover&&!mobile) {
       desk.style.setProperty('--nx-offset',(-25*(1-t))+'%');
-      left.style.opacity=String(clamp((t-.36)*5));
+      left.style.opacity=String(clamp((t-.88)*9));
+      const shadow=clamp(.06-.94*Math.cos(t*Math.PI));
+      stage.style.setProperty('--nx-shadow-start',(50-50.3*shadow)+'%');
+      stage.style.setProperty('--nx-shadow-shift',(-.5*(1-t)*width)+'px');
     }
-    for(let i=0;i<count;i++){
-      const a=t*Math.PI+(cover ? .03 : .78)*Math.sin(Math.PI*t)*(.53-i/count);
-      const s=strips[i];
-      s.style.transform='translate3d('+x+'px,0,'+z+'px) rotateY('+(-a)+'rad)';
-      s.style.setProperty('--nx-shade',String(.36*Math.pow(Math.sin(a),2)));
-      x+=du*Math.cos(a); z+=du*Math.sin(a);
+    if(book)paint();
+    if(!book){
+      film.style.transform='translateZ(1px) rotateY('+(-180*t)+'deg) skewY('+(-3*wave*turn.grip)+'deg)';
+      film.style.setProperty('--nx-shade',String(.32*wave));
     }
   }
-  function settle(end) {
-    const t0=performance.now(),start=turn.progress;
-    const ms=Math.max(130,Math.abs(end-start)*(turn.cover?1020:790));
+  function settle(end,velocity=0) {
+    const start=turn.progress, distance=Math.abs(end-start);
+    const speed=Math.max(0,velocity*Math.sign(end-start));
+    const ms=Math.max(130,(turn.cover?1110:930)*Math.pow(distance,.69)/(1+Math.min(.68,speed*.16)));
+    // Match the drag velocity at release. The curve reaches zero speed at
+    // contact and never crosses through the pages below it.
+    const tangent=Math.min(2.4,speed*ms/(1000*Math.max(.001,distance)));
+    let t0;
     const tick=t=>{
+      t0??=t;
       const k=clamp((t-t0)/ms);
-      draw(start+(end-start)*k*k*(3-2*k));
-      if(k<1) raf=requestAnimationFrame(tick);
+      const ease=k*k*(3-2*k)+tangent*k*(1-k)**2;
+      draw(start+(end-start)*ease);
+      if(k<1)raf=requestAnimationFrame(tick);
       else { raf=0;render(end?turn.target:turn.from) }
     };
     raf=requestAnimationFrame(tick);
@@ -170,35 +234,60 @@ export function mountBook(host) {
   });
   listen(stage,'pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||turn||cinema.open)return;
-    clearTimeout(timer);blockClick=false;
-    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,dir:0};
+    clearTimeout(timer);cancelAnimationFrame(hoverRaf);blockClick=false;
+    const box=stage.getBoundingClientRect();
+    const y=clamp((e.clientY-box.top)/box.height);
+    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,dir:0,grip:1-2*y,
+      last:e.clientX,time:e.timeStamp,velocity:0,span:width*(phone.matches?1:1.32)};
   });
   listen(stage,'focusin',()=>{first=false;clearTimeout(timer)});
   listen(stage,'pointermove',e=>{
-    if(!gesture||e.pointerId!==gesture.id||raf)return;
+    if(!gesture){hoverAt(e);return}
+    if(e.pointerId!==gesture.id||raf)return;
     const dx=gesture.x-e.clientX,dy=gesture.y-e.clientY;
     if(!gesture.dir){
-      if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;
+      if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
       if(Math.abs(dy)>Math.abs(dx)){gesture=null;return}
       const dir=Math.sign(dx);
       blockClick=true;stage.setPointerCapture(e.pointerId);
       if(!possible(move(dir))){gesture=null;return}
       gesture.dir=dir;
-      if(!motion.matches)prepare(move(dir));
+      if(!motion.matches)prepare(move(dir),gesture.grip);
     }
-    if(turn)draw(clamp(dx*gesture.dir/(right.clientWidth*1.15)));
+    const dt=e.timeStamp-gesture.time;
+    if(dt>0){
+      const speed=(gesture.last-e.clientX)*gesture.dir*1000/(dt*gesture.span);
+      gesture.velocity=dt>95?speed:.38*gesture.velocity+.62*speed;
+      gesture.time=e.timeStamp;gesture.last=e.clientX;
+    }
+    if(turn){
+      const p=clamp(dx*gesture.dir/gesture.span);
+      turn.grip=Math.max(-1,Math.min(1,gesture.grip-.65*dy/height));
+      cancelAnimationFrame(hoverRaf);
+      hoverRaf=requestAnimationFrame(()=>draw(p));
+    }
   });
   function release(e) {
     if(!gesture||gesture.id!==e.pointerId)return;
-    const {x,dir}=gesture;gesture=null;
+    const {x,dir,velocity,time,span}=gesture;gesture=null;
     if(!dir)return;
-    const commit=e.type==='pointerup'&&(x-e.clientX)*dir>Math.min(64,right.clientWidth*.17);
-    if(turn)settle(commit?1:0);
+    cancelAnimationFrame(hoverRaf);hoverRaf=0;
+    const speed=e.timeStamp-time>95?0:velocity;
+    const distance=(x-e.clientX)*dir;
+    const commit=e.type==='pointerup'&&distance>12&&
+      (distance>Math.min(76,width*.2)||speed>.85&&distance>23);
+    if(turn){
+      if(e.type==='pointerup')draw(clamp(distance/span));
+      settle(commit?1:0,speed);
+    }
     else if(commit)flip(dir);
   }
-  listen(stage,'pointerup',release);listen(stage,'pointercancel',release);
+  listen(stage,'pointerup',release);
+  listen(stage,'pointercancel',release);
+  listen(stage,'lostpointercapture',release);
   let previousWidth=host.clientWidth;
   function reset(){
+    clearHover();
     cancelAnimationFrame(raf);raf=0;gesture=null;previousWidth=host.clientWidth;
     render(index<0?-1:Math.floor(index/step())*step());
   }
@@ -206,6 +295,8 @@ export function mountBook(host) {
   listen(window,'resize',()=>{if(host.clientWidth!==previousWidth&&turn)reset()});
   listen(motion,'change',()=>{clearTimeout(timer);if(motion.matches&&first)index=0;reset()});
   render(index);
+  const resize=new ResizeObserver(sizeBook);
+  resize.observe(right);
   const observe=new IntersectionObserver(([entry])=>{
     clearTimeout(timer);
     if(entry.intersectionRatio>=.51&&first&&index===-1&&!motion.matches){
@@ -213,18 +304,33 @@ export function mountBook(host) {
     }
   },{threshold:[0,.51]});
   observe.observe(host);
-  // Decode just the four stills when the album approaches the viewport.
-  // The videos remain unloaded until the user activates a page.
-  const preload=new IntersectionObserver(([entry])=>{
-    if(!entry.isIntersecting)return;
-    preload.disconnect();
-    for(const {id} of projects){
-      const poster=new Image();
-      poster.src='/libro/'+id+'.webp';
-      poster.decode().catch(()=>{});
-    }
-  },{rootMargin:'60% 0px'});
+  // Load the renderer and the printed sides only when the book approaches.
+  // Video files are requested separately on playback.
+  async function start(){
+    const pictures=new Map();
+    const image=async (key,src)=>{
+      const img=new Image();
+      img.src=src;await img.decode();pictures.set(key,img);
+    };
+    try{
+      const [module]=await Promise.all([
+        import('./album-renderer'),document.fonts.ready,image(-1,'/nexa.png'),
+        ...projects.map(({id},i)=>image(i,'/libro/'+id+'.webp'))
+      ]);
+      if(events.signal.aborted)return;
+      pending=module.createAlbum(canvas,projects,pictures);
+      sizeBook();
+    }catch(error){releaseRenderer();console.warn('Vista del libro',error)}
+  }
+  const preload=new IntersectionObserver(entries=>{
+    if(!entries.some(e=>e.isIntersecting))return;
+    preload.disconnect();start();
+  },{rootMargin:'95% 0px'});
   preload.observe(host);
   listen(host,'pointerdown',()=>{first=false;clearTimeout(timer)});
-  return ()=>{clearTimeout(timer);cancelAnimationFrame(raf);events.abort();observe.disconnect();preload.disconnect();video.pause();host.replaceChildren()};
+  return ()=>{
+    clearTimeout(timer);cancelAnimationFrame(raf);clearHover();events.abort();
+    observe.disconnect();preload.disconnect();resize.disconnect();releaseRenderer();
+    video.pause();host.replaceChildren();
+  };
 }
