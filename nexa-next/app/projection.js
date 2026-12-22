@@ -14,10 +14,13 @@ export function lightProjector(scene) {
   const between=([x,y],[u,v],t)=>[mix(x,u,t),mix(y,v,t)];
   let frame=0, visible=false, last=0, motes=[];
 
-  function resize() {
-    if(!visible) return;
+  // Paint the stationary halo once per layout. Spread the thousands of
+  // specks across small batches before scrolling brings the scene into view.
+  let batch;
+  function* paint() {
     const r=glass.getBoundingClientRect();
     const s=screen.getBoundingClientRect(), p=projector.getBoundingClientRect();
+    const rect=dust.getBoundingClientRect();
     if(!r.width || !s.width) return;
     const lensX=p.left-r.left+p.width*lens[0]/250;
     const lensY=p.top-r.top+p.height*lens[1]/290;
@@ -52,6 +55,7 @@ export function lightProjector(scene) {
     }
     const sample=projectorPoint(random);
     for(let i=0;i<12200;i++) {
+      if(i%500===0) yield;
       const [px,py,light]=sample();
       if(light>1) continue; // Keep the turning spokes in the animated cloud.
       const cx=left+(px/projectorUnit+125)*k;
@@ -117,6 +121,7 @@ export function lightProjector(scene) {
       ctx.fillRect(cx+noise()*spread,cy+noise()*spread,size,size);
     };
     for(let i=0;i<3500;i++) {
+      if(i%500===0) yield;
       const t=Math.sqrt(random());
       const ray=random()<.60?random():Math.round(random());
       ctx.fillStyle=random()<.46?'#ff61eb':'#a598ff';
@@ -143,18 +148,18 @@ export function lightProjector(scene) {
       ctx.globalAlpha=alpha;
       ctx.stroke();
     }
-    corners.forEach((a,i)=>{
+    for(const [i,a] of corners.entries()) {
       const b=corners[(i+1)%4];
       ctx.globalAlpha=1;
       glow(...a,42*unit,i===0||i===3?'#3575ff7c':'#fa2cff88');
       glow(...a,8*unit,'#ffd5ffed');
       for(let j=0;j<(i%2?1600:2600);j++) {
+        if(j%500===0) yield;
         const t=random();
         ctx.fillStyle=random()<.22?'#fbe0ff':edge;
         speck(...between(a,b,t),unit*(2+random()**3*32));
       }
-    });
-    const rect=dust.getBoundingClientRect();
+    }
     dust.width=Math.round(rect.width*ratio);
     dust.height=Math.round(rect.height*ratio);
     air.scale(ratio,ratio);
@@ -168,6 +173,18 @@ export function lightProjector(scene) {
       };
     });
     animate(0);
+  }
+  function resize() {
+    cancelAnimationFrame(batch);
+    const work=paint();
+    function renderBatch() {
+      const stop=performance.now()+3;
+      do {
+        if(work.next().done) return;
+      } while(performance.now()<stop);
+      batch=requestAnimationFrame(renderBatch);
+    }
+    batch=requestAnimationFrame(renderBatch);
   }
   function animate(ms) {
     cancelAnimationFrame(frame);
@@ -187,14 +204,14 @@ export function lightProjector(scene) {
   const observer=new ResizeObserver(resize);
   const viewport=new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting;
-    if(visible) resize();
-    else cancelAnimationFrame(frame);
+    restart();
   });
   viewport.observe(scene);
   observer.observe(scene);
   motion.addEventListener('change',restart);
   document.addEventListener('visibilitychange',restart);
   return ()=>{
+    cancelAnimationFrame(batch);
     observer.disconnect();
     viewport.disconnect();
     motion.removeEventListener('change',restart);

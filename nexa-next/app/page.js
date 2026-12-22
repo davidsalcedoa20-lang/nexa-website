@@ -5,7 +5,7 @@ import { services, marketing, contact, demoContact } from './content';
 import Catalog from './catalog';
 import PortafolioAudiovisual from './portafolio';
 import Particles from './particles';
-import { measureJourney, sampleJourney } from './journey';
+import { measureJourney } from './journey';
 
 const sections = [['web', 'Desarrollo web'], ['marketing', 'Marketing digital'], ['audiovisual', 'Audiovisual']];
 const num = i => String(i + 1).padStart(2, '0');
@@ -109,26 +109,27 @@ function Journey({show}) {
     const screen = stage.current;
     const main = box.closest('main');
     const projection = main.querySelector('.nx-projection');
-    let layout;
+    let layout, lastEnter, lastCard;
     let raf = 0;
     function update() {
       raf = 0;
-      const frame = sampleJourney(layout, window.scrollY);
-      const old = tracking.current;
-      tracking.current = frame;
-      if (frame.reveal !== old?.reveal) projection.style.setProperty('--arrive',frame.reveal ?? 0);
-      if (frame.light !== old?.light) projection.style.setProperty('--light', frame.light ?? 0);
-      if (frame.enter !== old?.enter) intro.style.setProperty('--enter', frame.enter);
-      if ((frame.enter >= .49) !== (old?.enter >= .49)) {
-        intro.toggleAttribute('data-past-intro',frame.enter >= .49);
+      const scroll = window.scrollY;
+      const enter = Math.min(1, Math.max(0, scroll/layout.h));
+      const card = Math.round(max*Math.min(1,Math.max(0,(scroll-layout.top)/layout.end)));
+      if (enter !== lastEnter) {
+        intro.style.setProperty('--enter', enter);
+        intro.toggleAttribute('data-past-intro',enter >= .49);
+        lastEnter=enter;
       }
-      if (frame.card !== old?.card) {
-        screen.style.setProperty('--step', frame.card);
-        setActive(frame.card);
+      if (card !== lastCard) {
+        screen.style.setProperty('--step',card);
+        setActive(card);
+        lastCard=card;
       }
     }
     function measure() {
       layout = measureJourney(main, box, screen, max);
+      tracking.current = {layout,projection};
       if (raf) cancelAnimationFrame(raf);
       update();
     }

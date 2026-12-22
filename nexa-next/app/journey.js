@@ -52,21 +52,23 @@ export function measureJourney(main, box, stage, max) {
 
 // A single timeline follows the page in both directions. Positions are
 // relative to the start of the audiovisual cards, including the earlier stops.
-export function sampleJourney(layout, scroll) {
+function sampleJourney(layout, scroll, actual, ring) {
   const { top, h, end, web, max, hero, services, docks, line, stacked, arrive, projector } = layout;
   const [portal,graph,logo] = docks;
   const y = scroll - top;
   const enter = clamp(scroll/h);
   const step = max * clamp(y/end);
-  const card = Math.round(step);
+  // The ring travels with the page, so its centre follows a shorter path.
+  // Use the same limits on either side of the start of the web section.
+  const ringY = Math.max(stacked ? line : h*.27,Math.min(h*.86,portal.y+top-ring));
   if(y<web){
     // Meet the moving centre of the ring before it settles in the viewport.
     const progress = clamp((enter-.07)/.85);
     const t = ease(progress);
     const x = mix(hero.x,portal.x,ease(progress*1.25));
-    const cy = mix(hero.y,Math.min(h*.86,portal.y-y),t);
+    const cy = mix(hero.y,ringY,t);
     const size = mix(hero.size,portal.size,t);
-    return {enter,card,progress,x,y:cy,size,cover:0,following:true};
+    return {progress,x,y:cy,size,cover:0,following:true};
   }
   if(y<0){
     const start = Math.max(web+.1*h,portal.y-.39*h);
@@ -74,23 +76,67 @@ export function sampleJourney(layout, scroll) {
     const t = ease(travel);
     const next = clamp(1+y/(h*(stacked ? .58 : .82)));
     const toDrone = ease(next);
-    const center = Math.max(stacked ? line : h*.27,portal.y-y);
     const x = mix(mix(portal.x,graph.x,ease(travel*1.15)),services.x,toDrone);
-    const cy = mix(mix(center,line,t),services.y,toDrone);
+    const cy = mix(mix(ringY,line,t),services.y,toDrone);
     const size = mix(mix(portal.size,graph.size,t)*(1-t*(1-t)),services.size,toDrone);
     const cover = stacked ? ease((y-portal.y+line+.06*h)/(.13*h))*(1-ease(next*2)) : 0;
-    return {enter,card,progress:1+travel+next,x,y:cy,size,cover,following:next===0};
+    return {progress:1+travel+next,x,y:cy,size,cover,following:next===0};
   }
   // Lock the cloud to the physical lens while the gallery crosses the viewport.
-  const travel = clamp((y-end)/Math.max(1,projector.at-end-.34*h));
-  const leaveAt = projector.exit + (stacked ? .32 : .24)*h;
+  const landAt = projector.at-.26*h;
+  const travel = clamp((y-end)/Math.max(1,landAt-end));
+  const leaveAt = projector.exit + .21*h;
   const leave = clamp((y-leaveAt)/Math.max(1,logo.y-leaveAt-.54*h));
   const t = ease(travel), u = ease(leave);
   const x = mix(mix(services.x,projector.x,t),logo.x,u);
-  const cy = mix(mix(services.y,projector.y-y,t),Math.min(logo.y-y,h*.52),u);
+  // Only the fully assembled lens is fixed to the page. The beam and its
+  // source must share the exact same coordinates while the light is on.
+  const anchored = Math.max(0,Math.min(h,projector.y + top - actual));
+  const approach = mix(services.y,projector.y-landAt,t);
+  const reach = mix(approach,anchored,ease((travel-.66)/.21));
+  const release = mix(reach,projector.y-leaveAt,ease((leave-.1)/.64));
+  const cy = mix(release,Math.min(logo.y-y,h*.52),ease((leave-.1)/.9));
   const size = mix(mix(services.size,projector.size,t),logo.size,u);
   const progress = 3 + step + travel + leave;
   const reveal = ease((travel-.84)/.16);
-  const light = reveal*(1-ease(leave/.16));
-  return {enter,card,progress,x,y:cy,size,light,reveal,cover:0,following:y>end+.58*h};
+  const light = ease((travel-.87)/.13)*(1-ease(leave/.13));
+  return {progress,x,y:cy,size,light,reveal,cover:0,following:y>end+.58*h};
+}
+
+// The document keeps native scrolling. A critically damped follower moves
+// through the same continuous path for position, scale, shape and lighting.
+// This is the closed-form step for a constant target, independent of Hz.
+export function createMotion() {
+  let position, ring, previous, last, velocity=0, drive=0;
+  return (layout, target, ms, reduced) => {
+    const reset = reduced || !previous || ms-last>1000;
+    const dt = reset ? 0 : Math.min((ms-last)/1000,.045);
+    last=ms;
+    if(reset) {
+      position=ring=target;
+      velocity=drive=0;
+    } else if(position!==target || velocity) {
+      const error=position-target;
+      // Catch up faster on long jumps, without replaying old wheel events.
+      const omega=12+10*ease((Math.abs(error)/layout.h-.54)/1.1);
+      const damping=Math.exp(-omega*dt);
+      const impulse=velocity+omega*error;
+      position=target+(error+impulse*dt)*damping;
+      ring+=(target-ring)*(1-Math.exp(-dt*22));
+      velocity=(velocity-omega*impulse*dt)*damping;
+      if(Math.abs(position-target)<.05 && Math.abs(velocity)<.8) {
+        position=ring=target;
+        velocity=0;
+      }
+    }
+    const pose=sampleJourney(layout,position,target,ring);
+    if(dt>0) {
+      // Signed velocity lets the outer grains trail and then catch up smoothly.
+      const speed=(pose.progress-previous.progress)/dt;
+      drive+=(Math.tanh(speed*.52)-drive)*(1-Math.exp(-dt*13));
+    }
+    pose.drive=drive;
+    previous=pose;
+    return pose;
+  };
 }

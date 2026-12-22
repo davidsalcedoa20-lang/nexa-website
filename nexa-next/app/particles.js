@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createMotion } from './journey';
 import { shapes } from './shapes';
 import { reels, projectorUnit } from './projector-shape';
 
@@ -7,7 +8,7 @@ const axes = reels.map(([x,y])=>[(x-125)*projectorUnit,(145-y)*projectorUnit]);
 const vertexShader = `
   attribute vec3 drone, cameraShape, playShape, editShape, codeShape, graphShape, markShape, projectorShape;
   uniform vec2 reelA, reelB;
-  uniform float progress, time, scale;
+  uniform float progress, time, scale, drive;
   uniform vec2 pointer;
   varying vec3 tint;
   varying float opacity;
@@ -45,17 +46,23 @@ const vertexShader = `
     float index = floor(progress);
     vec3 a = destination(index);
     vec3 b = destination(index + 1.);
-    float u = fract(progress);
-    // Let the wave cross the volume. At either endpoint every point is
-    // exactly on its own target, even when scrolling backwards.
-    float delay = .15*position.y + .08*position.z + .055*sin(phase);
-    float f = smoothstep(.025,.975,u + delay*sin(u*3.14159));
-    float bend = 4.*f*(1.-f);
-    vec3 p = mix(a,b,f);
+    vec3 incoming = .37*(b-destination(index-1.));
+    vec3 outgoing = .37*(destination(index+2.)-a);
+    // Shared tangents carry each grain through adjacent shapes. Alternating
+    // the wave preserves its slope on both sides of every integer boundary.
+    float delay = .105*position.y + .065*position.z + .07*sin(phase);
+    float f = fract(progress) + delay*sin(progress*3.14159265);
+    float k = f*(1.-f);
+    float bend = 16.*k*k;
     vec3 path = b-a;
-    p.xy += vec2(-path.y,path.x)*(.29*bend);
-    p.xy = turn(.19*bend*position.z)*p.xy;
-    p.z += .24*bend*position.z;
+    vec3 p = a + path*(f*f*(3.-2.*f)) + k*mix(incoming,-outgoing,f);
+    vec3 tangent = 6.*k*path + (1.-2.*f)*mix(incoming,-outgoing,f) - k*(incoming+outgoing);
+    // Leading and trailing groups move along the path, not just radially
+    // outwards. The tangent is continuous even when direction reverses.
+    p -= tangent*drive*(.18*seed*seed-.045);
+    p.xy += vec2(-path.y,path.x)*(.19*bend);
+    p.xy = turn(.17*bend*position.z)*p.xy;
+    p.z += .21*bend*position.z;
     float focus = 1.-smoothstep(.01,.62,abs(progress-7.));
     vec3 locked = p;
     float body = smoothstep(0.,1.,progress);
@@ -64,9 +71,16 @@ const vertexShader = `
     // Loose grains orbit the denser core. Their phase and color follow
     // the same particle for the entire page.
     float loose = pow(hash(id*1.97+.13),9.);
-    float radius = .013 + loose*(.108+.042*body) + .05*bend;
+    float radius = .016 + loose*(.115+.055*body) + .032*bend;
+    // A low-frequency current gives nearby points a common direction while
+    // the lighter outer grains continue to swirl after a scroll impulse.
+    vec3 current = vec3(sin(3.4*p.y+t*2.2+position.z),
+                        cos(3.1*p.x-t*1.9+position.y),
+                        sin(2.6*(p.x+p.y)+t*2.4));
+    p += current*(.017+.042*bend+drive*(.07+.065*loose));
+    p.xy = turn(drive*(.09*position.y+.11*loose))*p.xy;
     vec3 flow = vec3(sin(phase+t*2.4),cos(phase*3.+t*2.),sin(phase*4.-t*2.8));
-    p += flow*radius;
+    p += flow*(radius+abs(drive)*(.018+.072*loose));
     p.xz = turn(sin(.88*t)*mix(.68,.17,body)+.19*bend)*p.xz;
     p.yz = turn(.065*sin(t*1.35))*p.yz;
     p.xy = turn(.042*cos(t*.85))*p.xy;
@@ -110,12 +124,13 @@ function webGL(canvas, context, THREE, data) {
   ['position','drone','cameraShape','playShape','editShape','codeShape','graphShape','markShape','projectorShape'].forEach((attr,i)=>{
     geo.setAttribute(attr,new THREE.BufferAttribute(data[i],3));
   });
-  const uniforms = { reelA:{value:axes[0]}, reelB:{value:axes[1]}, progress:{value:0}, time:{value:0}, scale:{value:1}, pointer:{value:new THREE.Vector2(5,5)} };
+  const uniforms = { reelA:{value:axes[0]}, reelB:{value:axes[1]}, progress:{value:0}, drive:{value:0}, time:{value:0}, scale:{value:1}, pointer:{value:new THREE.Vector2(5,5)} };
   const mat = new THREE.ShaderMaterial({uniforms,vertexShader,fragmentShader,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
   scene.add(new THREE.Points(geo,mat));
   return {
     resize(w) {renderer.setSize(w,w,false);uniforms.scale.value = w/130;},
-    draw(progress,time,x,y) {
+    draw(progress,time,x,y,drive) {
+      uniforms.drive.value=drive;
       uniforms.progress.value=progress;
       uniforms.time.value=time;
       uniforms.pointer.value.set(x,y);
@@ -129,44 +144,54 @@ function webGL(canvas, context, THREE, data) {
 function flat(canvas, data) {
   const ctx = canvas.getContext('2d');
   const [sphere,drone,camera,play,edit,code,graph,mark,projector]=data;
-  const timeline=[sphere,code,graph,drone,camera,play,edit,projector,mark];
-  const last = timeline.length-1;
+  const reelPoints=projector.slice(), wheelIndices=[[],[]];
+  const delays=new Float32Array(sphere.length/3);
+  for(let i=0;i<sphere.length;i+=3) {
+    const wheel=Math.floor(projector[i+2]);
+    if(wheel) wheelIndices[wheel-1].push(i);
+    reelPoints[i+2]=projector[i+2]-wheel-.5;
+    delays[i/3]=.105*sphere[i+1]+.065*sphere[i+2]+.07*Math.sin(i);
+  }
+  const timeline=[sphere,code,graph,drone,camera,play,edit,reelPoints,mark];
+  const last=timeline.length-1;
   return {
     resize(w) {canvas.width=canvas.height=w;},
-    draw(progress,time) {
+    draw(progress,time,px,py,drive) {
       const w=canvas.width, unit=w/2.6;
       ctx.clearRect(0,0,w,w);
-      const from=Math.floor(progress), to=Math.min(last,from+1), u=progress-from;
-      const a=timeline[from], b=timeline[to];
+      const from=Math.floor(progress);
+      const a=timeline[from], b=timeline[Math.min(last,from+1)];
+      const before=timeline[Math.max(0,from-1)], after=timeline[Math.min(last,from+2)];
       const focus=Math.max(0,1-Math.abs(progress-7)*2);
       const rot=(1-focus)*(.17+.51*Math.max(0,1-progress))*Math.sin(time*.32);
       const cos=Math.cos(rot),sin=Math.sin(rot);
-      const wave=Math.sin(u*Math.PI);
-      const wheels = axes.map(([cx,cy],i)=>{
-        const angle=-time*(i===0?.26:.34);
-        return {cx,cy,c:Math.cos(angle),s:Math.sin(angle)};
+      const wave=Math.sin(progress*Math.PI), u=progress-from;
+      if(from>=5) axes.forEach(([cx,cy],wheel)=>{
+        const angle=-time*(wheel===0?.26:.34);
+        const c=Math.cos(angle),s=Math.sin(angle);
+        for(const i of wheelIndices[wheel]) {
+          const x=projector[i]-cx,y=projector[i+1]-cy;
+          reelPoints[i]=cx+x*c-.91*y*s;
+          reelPoints[i+1]=cy+y*c+x*s/.91;
+        }
       });
       for(let i=0;i<a.length;i+=3) {
-        const delay=.15*data[0][i+1]+.08*data[0][i+2];
-        const f=u+delay*wave, k=f*f*(3-2*f);
-        const bend=1.16*k*(1-k);
-        const radius=(i%27===0?.1:.015)*(1-focus*.83);
+        const f=u+delays[i/3]*wave, k=f*(1-f);
+        const blend=f*f*(3-2*f), bend=3.04*k*k;
         const dx=b[i]-a[i],dy=b[i+1]-a[i+1];
-        let x=(a[i]+dx*k-dy*bend)*cos+(a[i+2]*(1-k)+b[i+2]*k)*sin+radius*Math.sin(i+time);
-        let y=a[i+1]+dy*k+dx*bend+radius*Math.cos(2*i+time*.77);
-        ctx.fillStyle=i%5<2?'#f0eeffae':data[0][i]<0?'#68acff9a':'#ff85d198';
-        if(focus>0) {
-          const z=projector[i+2], wheel=wheels[Math.floor(z)-1];
-          if(wheel) {
-            const rx=x-wheel.cx,ry=y-wheel.cy;
-            x+=focus*(rx*(wheel.c-1)-.91*ry*wheel.s);
-            y+=focus*(ry*(wheel.c-1)+rx*wheel.s/.91);
-          }
-          ctx.globalAlpha=1-focus+focus*(z%1);
-          if(i%5!==0) ctx.fillStyle=x<-.28?'#2296ff':x<.37?'#9168ff':'#ff4dcc';
-        }
+        const lead=.37*k*(1-f), tail=.37*k*f;
+        const radius=(i%27===0?.14:.016)*(1-focus*.87);
+        const drift=drive*(1-focus);
+        const z=a[i+2]+(b[i+2]-a[i+2])*blend;
+        const x=a[i]+dx*blend-dy*bend+lead*(b[i]-before[i])-tail*(after[i]-a[i]);
+        const y=a[i+1]+dy*blend+dx*bend+lead*(b[i+1]-before[i+1])-tail*(after[i+1]-a[i+1]);
+        const sx=x*cos+z*sin+radius*Math.sin(i+time)+drift*.08*Math.sin(y*3.4+time);
+        const sy=y+radius*Math.cos(2*i+time*.77)+drift*.08*Math.cos(x*3.1-time);
+        ctx.globalAlpha=1-focus+focus*(reelPoints[i+2]+.5);
+        const side=sphere[i]+(x-sphere[i])*focus;
+        ctx.fillStyle=i%5<2?'#f0eeffae':side<-.15?'#68acffad':side<.15?'#ac82ffae':'#ff85d1ab';
         const r=(i%13+5)*w/4400*(1+.42*focus);
-        ctx.fillRect(w/2+x*unit,w/2-y*unit,r,r);
+        ctx.fillRect(w/2+sx*unit,w/2-sy*unit,r,r);
       }
       ctx.globalAlpha=1;
     },
@@ -184,7 +209,9 @@ export default function Particles({tracking}) {
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const small=matchMedia('(max-width: 760px)').matches;
     const data=shapes(small?4900:8600);
-    let stopped=false,engine,frame,last=-1,lastStep=-1,position=0,previous;
+    const follow=createMotion();
+    const cinema=document.querySelector('.nx-cinema');
+    let stopped=false,engine,frame,last=-1,previous,elapsed=0;
     let x=5,y=5,px=-5000,py=-5000;
 
     function move(e) {
@@ -196,37 +223,38 @@ export default function Particles({tracking}) {
     function animate(ms) {
       if(!engine || stopped) return;
       frame=requestAnimationFrame(animate);
-      if(document.querySelector('.templates[data-entered],.templates[data-flat],.nx-cinema[open]')) return;
-      const pose=tracking.current;
-      if(!pose) return;
-      if(pose!==previous) {
+      const route=tracking.current;
+      if(!route || document.hidden || cinema?.open || document.querySelector('.templates[data-entered],.templates[data-flat]')) return;
+      const {layout,projection}=route;
+      const pose=follow(layout,window.scrollY,ms,reduced.matches);
+      const old=previous;
+      if(pose.x!==old?.x || pose.y!==old?.y || pose.size!==old?.size) {
         node.style.transform='translate3d('+pose.x+'px,'+pose.y+'px,0) translate(-50%,-50%) scale('+(pose.size/base)+')';
-        field.classList.toggle('following',pose.following);
-        field.style.setProperty('--cover',pose.cover);
-        previous=pose;
       }
-      if(pose.y < -pose.size/2) { last=-1; return; }
-      const raw=pose.progress;
-      if(reduced.matches && raw===lastStep) return;
-      if(last>=0 && ms-last < (small?30:15) && raw===lastStep) return;
-      const delta=raw-position;
-      if (reduced.matches || last<0 || Math.abs(delta)<.001) position=raw;
-      else position+=delta*(1-Math.exp(-(ms-last)/74));
+      if(pose.following!==old?.following) field.classList.toggle('following',pose.following);
+      if(pose.cover!==old?.cover) field.style.setProperty('--cover',pose.cover);
+      if(pose.reveal!==old?.reveal) projection.style.setProperty('--arrive',pose.reveal??0);
+      if(pose.light!==old?.light) projection.style.setProperty('--light',pose.light??0);
+      previous=pose;
+      if(pose.y < -pose.size/2) {last=-1;return;}
+      pose.reduced=reduced.matches;
+      if(reduced.matches && last>=0 && old?.reduced && pose.progress===old.progress) return;
+      const dt=last<0?0:Math.min(ms-last,45);
+      elapsed+=dt/1000;
       const mx=(px-pose.x)*2.6/pose.size, my=(pose.y-py)*2.6/pose.size;
       if (reduced.matches || Math.abs(mx)>1.5 || Math.abs(my)>1.5) x=y=5;
       else {
-        x=x===5?mx:x+(mx-x)*.14;
-        y=y===5?my:y+(my-y)*.14;
+        const ease=1-Math.exp(-dt/100);
+        x=x===5?mx:x+(mx-x)*ease;
+        y=y===5?my:y+(my-y)*ease;
       }
-      engine.draw(position,reduced.matches?0:ms/1000,x,y);
+      engine.draw(pose.progress,reduced.matches?0:elapsed,x,y,pose.drive);
       last=ms;
-      lastStep=position;
     }
     let base=1;
     function resize() {
       base=node.clientWidth || 1;
       engine?.resize(Math.round(base*Math.min(devicePixelRatio,2)));
-      lastStep=-1;
       previous=null;
     }
     const size=new ResizeObserver(resize);
