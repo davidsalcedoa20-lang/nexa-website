@@ -14,7 +14,7 @@ Vercel publica la portada de esta carpeta en [nexaorigin.com](https://www.nexaor
 
 En [el reel de Moncy Yohannan](https://www.instagram.com/reel/DSkOkCVDOwg/) la portada combina un fondo negro, una luz lateral, un nombre de marca de gran tamaño y una esfera de partículas detrás del titular. La portada de Nexa conserva esa composición y ofrece accesos directos a dron, eventos y videos de marca.
 
-La portada abre con «Creamos historias que mueven marcas». Al bajar o pulsar «Ver servicios», la esfera se transforma en el símbolo de código del anillo de Desarrollo web. Luego las partículas forman una gráfica en Marketing digital. En Audiovisual aparecen el dron, la cámara, el botón de reproducción y la onda de audio. Después del libro aparece la X de Nexa junto al contacto.
+La portada abre con «Creamos historias que mueven marcas». Al bajar o pulsar «Ver servicios», la esfera se transforma en el símbolo de código del anillo de Desarrollo web. Luego las partículas forman una gráfica en Marketing digital. En Audiovisual aparecen el dron, la cámara, el botón de reproducción y la onda de audio. La onda se transforma en un proyector y luego en la X de Nexa junto al contacto.
 
 El desplazamiento controla cuánto se ha formado cada figura. Al detenerse, los puntos flotan en esa posición intermedia. Al subir, recorren el mismo camino en sentido inverso. Las tarjetas conservan sus transiciones y se pueden recorrer con las flechas o deslizando el dedo. Si está activada la preferencia de movimiento reducido, el desplazamiento sigue mostrando las figuras intermedias y se desactiva la flotación automática.
 
@@ -26,15 +26,11 @@ El portafolio incluye Majesté Parfums, Clarena, ATLAS, USTA, Orbit, PureSmile y
 
 ## Portafolio audiovisual
 
-Después de Posproducción, el [libro de proyectos](https://www.nexaorigin.com/#portafolio-audiovisual) muestra dos páginas en escritorio y una en celular vertical. Se abre al entrar en pantalla. Puedes pasar las hojas arrastrando, deslizando el dedo o usando las flechas en pantalla y del teclado. Con movimiento reducido aparece abierto y cambia de página sin animación.
+El [proyector de partículas](https://www.nexaorigin.com/#portafolio-audiovisual) aparece después de Posproducción. Se abre con «Videos de marca». Para cambiar de pieza, elige una miniatura, desliza sobre la pantalla o usa las flechas izquierda y derecha con el foco en la galería. Pulsa la pantalla o «Ver video» para reproducir el clip en su formato original. Al cerrar el reproductor se detiene el video y se conserva la selección.
 
-La hoja se curva desde la esquina que tomas. Un arrastre corto y lento la devuelve a su lugar. La portada es más rígida que las páginas interiores. El navegador carga la vista 3D al acercarse al libro y usa una animación CSS si WebGL 2 no está disponible.
+La nube de la portada forma los dos carretes, la carcasa y la lente. La posición de la lente y la pantalla determinan el ángulo del haz. El navegador usa Canvas 2D cuando WebGL 2 no está disponible. Con movimiento reducido, los carretes y el polvo de luz quedan quietos.
 
-El diseño Sala de cine alterna afiches con detalles azules y fucsias. Pulsa el afiche o «Ver video» para reproducir la pieza en su formato original. Al cerrar el reproductor se detiene la reproducción y se conserva la página actual. Las cuatro piezas iniciales son fragmentos de 16 segundos de material de Nexa.
-
-Los campos opcionales `focus`, `focusY` y `zoom` de cada proyecto ajustan solo el encuadre del afiche. Usa valores de 0 a 1 para los puntos de interés horizontal y vertical y un aumento de 1 o más para el zoom.
-
-Para cambiar o agregar una pieza, guarda el video MP4 y la portada WebP en `public/libro/` con el mismo nombre base. En `app/libro.js` actualiza la lista `projects` con ese nombre en `id`, el título en `name`, la descripción en `text` y la duración en `seconds`. El orden de la lista define el de las páginas. El componente `app/portafolio.js` conecta el libro con React y `app/libro.css` controla el diseño.
+Las cuatro piezas son fragmentos de 16 segundos de Nexa. Para reemplazar una, actualiza su MP4 y WebP en `public/libro/`. La lista `projects` en `app/portafolio.js` define el nombre base en `id`, el título en `name` y el formato vertical con `portrait: true`. Las reglas de `app/proyector.css` ajustan el encuadre de cada portada.
 
 ## Agregar plantillas
 

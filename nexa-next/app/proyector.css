@@ -1,0 +1,118 @@
+.nx-projection {
+  --light:0;
+  position:relative;
+  z-index:4;
+  display:grid;
+  min-height:100svh;
+  place-items:center;
+  padding:clamp(85px,11svh,126px) 0 6svh;
+  overflow:clip;
+  background:radial-gradient(ellipse 38% 51% at 84% 48%,#60066724,transparent);
+}
+.nx-view { width:min(90%,1390px,157svh); container-type:inline-size }
+.nx-projection h2 { font-size:clamp(24px,3.12cqw,48px); font-weight:400; margin-bottom:1.6cqw; opacity:var(--arrive,1) }
+.nx-scene { position:relative; aspect-ratio:940/444 }
+.nx-projector { position:absolute; top:7%; left:0; width:26.6%; aspect-ratio:250/290 }
+.nx-screen {
+  position:absolute;
+  top:0;
+  left:45.8%;
+  width:52.6%;
+  height:71.5%;
+  background:#090510;
+  clip-path:polygon(0 18%,100% 0,100% 100%,0 91%);
+  touch-action:pan-y pinch-zoom;
+  user-select:none;
+  isolation:isolate;
+  opacity:calc(.18 + var(--arrive,1)*.82);
+}
+.nx-frame { position:absolute; inset:0; opacity:0; transition:opacity .48s ease }
+.nx-frame[data-active="true"] { opacity:1 }
+.nx-screen img,.nx-thumb img { width:100%; height:100%; display:block; object-fit:cover; pointer-events:none }
+.nx-marca { transform-origin:47% 33%; transform:scale(2.06); filter:saturate(1.18) contrast(1.1) brightness(.96) }
+.nx-evento { object-position:center 52% }
+.nx-montaje { object-position:center 70% }
+.nx-dron { object-position:55% center }
+.nx-screen::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(105deg,#4933bc54,transparent 34%,transparent 78%,#fb7ddb21),
+             linear-gradient(0deg,#ff66c647,transparent 18%);
+  mix-blend-mode:screen;
+}
+.nx-play {
+  position:absolute; top:53%; left:50%; width:14.3%; aspect-ratio:1;
+  display:grid; place-items:center; transform:translate(-50%,-50%);
+  border:max(2px,.28cqw) solid #fff; border-radius:50%;
+  background:#16092763; box-shadow:0 2px 22px #130b2744;
+  backdrop-filter:blur(2px); transition:background .25s,transform .25s;
+}
+.nx-play svg { width:54% }
+.nx-screen:is(:hover,:focus-visible) .nx-play { background:#4e23b9a1; transform:translate(-50%,-50%) scale(1.1) }
+.nx-screen:focus-visible .nx-play { outline:4px solid #9dcaff; outline-offset:6px }
+.nx-light,.nx-dust { position:absolute; pointer-events:none; mix-blend-mode:screen; opacity:var(--light) }
+.nx-light { left:-5%; top:-12%; width:110%; height:116%; animation:nx-glimmer 3s ease-in-out infinite alternate }
+.nx-dust { left:23%; top:5%; width:28%; height:70% }
+@keyframes nx-glimmer { from { opacity:calc(.89 * var(--light)) } to { opacity:var(--light) } }
+.nx-caption { position:absolute; left:0; bottom:1.4%; width:40%; display:grid; gap:1.65cqw; justify-items:start }
+.nx-project-title { margin:0; font-size:3.44cqw; font-weight:740; font-style:italic; line-height:1.12; letter-spacing:-.055em }
+.nx-caption[data-clip="evento"] .nx-project-title { font-size:3cqw }
+.nx-caption .pill {
+  font-size:clamp(14px,2cqw,27px); font-weight:550; gap:.55em;
+  padding:.54em 1.2em; letter-spacing:-.025em;
+  background:linear-gradient(110deg,#058bff,#192bff 44%,#8d0aea 96%);
+  box-shadow:0 0 18px #4a47ff66,inset 0 0 8px #ffffff78;
+}
+.nx-caption .pill svg { width:1em; height:1em }
+.nx-films { position:absolute; left:40.4%; right:0; bottom:1.8%; display:flex; gap:2.45% }
+.nx-thumb {
+  flex:1 1 0; min-width:0; aspect-ratio:1.455; position:relative;
+  border:1px solid #d8caff8c; border-radius:1.24cqw;
+  overflow:hidden; transition:box-shadow .26s,transform .26s,border-color .26s;
+}
+.nx-thumb img { position:absolute; inset:0 }
+.nx-thumb[aria-pressed="true"] {
+  transform:scale(1.04); border:2px solid #fff;
+  box-shadow:0 -2px 5px #5b59ff,0 -2px 13px #3b37ff,0 2px 5px #fe21f6,0 3px 16px #fb08e5;
+}
+@media (hover:hover) {
+  .nx-thumb:hover { transform:translateY(-4%); border-color:white }
+}
+.nx-cinema { width:min(1140px,94vw); color:white; background:#07070b; border:1px solid #ffffff31; border-radius:18px; padding:0; margin:auto; max-height:94dvh }
+.nx-cinema::backdrop { background:#030308ed; backdrop-filter:blur(9px) }
+.nx-cinema video { display:block; max-height:calc(92dvh - 95px); width:100%; background:#000; object-fit:contain }
+.nx-cinema>div { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; gap:14px }
+.nx-cinema strong { font-size:clamp(16px,1.8vw,24px); letter-spacing:-.02em; font-weight:500 }
+.nx-cinema button { flex-shrink:0; display:grid; place-items:center; width:45px; height:45px; border:1px solid #fff7; border-radius:50% }
+.nx-cinema svg { height:22px; width:22px }
+.nx-cinema button:hover { background:#ffffff24 }
+.nx-cinema[data-portrait="true"] { width:min(94vw,max(360px,calc(51.75dvh - 54px))) }
+.nx-error { padding:14px 18px; font-size:15px }
+.nx-error a { text-decoration:underline }
+html:has(.nx-cinema[open]) { overflow:hidden }
+@media (max-width:1024px) and (orientation:portrait), (max-width:550px) {
+  .nx-projection { padding:clamp(82px,10svh,116px) 0 6svh }
+  .nx-view { width:min(88%,50svh) }
+  .nx-projection h2 { font-size:6.55cqw; margin-bottom:8cqw; text-align:center }
+  .nx-scene { aspect-ratio:100/140 }
+  .nx-projector { top:0; width:41% }
+  .nx-caption { left:48%; top:auto; bottom:80%; width:53%; gap:2.8cqw }
+  .nx-project-title { font-size:6.1cqw; text-wrap:balance }
+  .nx-caption[data-clip="evento"] .nx-project-title { font-size:5.25cqw }
+  .nx-caption .pill { font-size:clamp(13px,4.3cqw,19px); min-height:42px }
+  .nx-screen { left:0; width:100%; top:39%; height:44% }
+  .nx-dust { left:-1%; top:19%; width:103%; height:35% }
+  .nx-films { left:0; bottom:0; gap:3.2% }
+  .nx-thumb { border-radius:2.3cqw; aspect-ratio:1.17 }
+}
+@media (orientation:landscape) and (max-height:590px) {
+  .nx-projection { padding:52px 0 3svh }
+  .nx-view { width:min(89%,147svh) }
+  .nx-projection h2 { font-size:4.6svh }
+  .nx-caption .pill { font-size:3.2svh }
+}
+@media (prefers-reduced-motion:reduce) {
+  .nx-light { animation:none }
+  .nx-projection * { transition:none }
+}

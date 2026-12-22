@@ -108,6 +108,7 @@ function Journey({show}) {
     const intro = opening.current;
     const screen = stage.current;
     const main = box.closest('main');
+    const projection = main.querySelector('.nx-projection');
     let layout;
     let raf = 0;
     function update() {
@@ -115,6 +116,8 @@ function Journey({show}) {
       const frame = sampleJourney(layout, window.scrollY);
       const old = tracking.current;
       tracking.current = frame;
+      if (frame.reveal !== old?.reveal) projection.style.setProperty('--arrive',frame.reveal ?? 0);
+      if (frame.light !== old?.light) projection.style.setProperty('--light', frame.light ?? 0);
       if (frame.enter !== old?.enter) intro.style.setProperty('--enter', frame.enter);
       if ((frame.enter >= .49) !== (old?.enter >= .49)) {
         intro.toggleAttribute('data-past-intro',frame.enter >= .49);
@@ -132,7 +135,7 @@ function Journey({show}) {
     function schedule() { if(!raf) raf = requestAnimationFrame(update); }
     measure();
     const observer = new ResizeObserver(measure);
-    [main, intro, box, screen, ...main.querySelectorAll('.chapter, .banner, .orbit, .nx-album')].forEach(el=>observer.observe(el));
+    [main, intro, box, screen, ...main.querySelectorAll('.chapter, .banner, .orbit, .nx-projection, .nx-projector')].forEach(el=>observer.observe(el));
     window.addEventListener('scroll',schedule,{passive:true});
     return ()=> {
       cancelAnimationFrame(raf);

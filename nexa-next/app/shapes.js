@@ -1,3 +1,5 @@
+import { projectorPoint } from './projector-shape';
+
 // Partition each volume in the same order so neighboring particles travel as
 // small groups. A random permutation would collapse every morph into a blob.
 function spatialOrder(points) {
@@ -121,5 +123,5 @@ export function shapes(count) {
     const edge=rand()<.33 ? Math.sign(signed()) : signed();
     return [side*(.64*Math.abs(y)+.17*edge),y*.73,.11*signed()];
   });
-  return [sphere,drone,camera,play,edit,code,graph,mark];
+  return [sphere,drone,camera,play,edit,code,graph,mark,make(projectorPoint(rand))];
 }
