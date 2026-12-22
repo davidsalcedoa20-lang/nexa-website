@@ -16,7 +16,6 @@ export function measureJourney(main, box, stage, max) {
   const stacked = window.matchMedia('(max-width:760px)').matches && !short;
   const end = box.offsetHeight - h;
   const pageY = window.scrollY - top;
-  const web = main.querySelector('#web').getBoundingClientRect().top + pageY;
   const marketing = main.querySelector('#marketing .section-head').getBoundingClientRect().top + pageY;
   const contact = main.querySelector('.banner').getBoundingClientRect().top + pageY;
   const docks = [...main.querySelectorAll('.dock')].map(el=>{
@@ -38,53 +37,39 @@ export function measureJourney(main, box, stage, max) {
     size: stacked ? Math.min(w*.8,h*.385) : Math.min(w*.41,h*.66)
   };
   const line = h * (stacked ? .195 : .5);
-  const arrive = h * (stacked ? .415 : .32);
-  // Each pair delimits the part of the scroll during which the destinations blend.
-  const spans = [
-    [end+(stacked ? .28 : .1)*h, web-.17*h],
-    [web+.11*h, marketing-arrive],
-    [Math.max(marketing-arrive,contact-.9*h), contact-.12*h]
-  ];
-  return { top, h, end, max, hero, services, docks, line, stacked, spans };
+  const arrive = marketing - h*(stacked ? .415 : .32);
+  return { top, h, end, max, hero, services, docks, line, stacked, arrive, contact };
 }
 
+// All distances are measured from the audiovisual introduction. Negative
+// offsets run through the web portal and marketing before reaching the sphere.
 export function sampleJourney(layout, scroll) {
-  const { top, h, end, max, hero, services, docks, line, stacked, spans } = layout;
+  const { top, h, end, max, hero, services, docks, line, stacked, arrive, contact } = layout;
+  const [portal,graph,logo] = docks;
   const y = scroll - top;
   const enter = clamp(y/h);
   const step = max * clamp((y-h)/(end-h));
-  // Only the card selection is discrete. The particle timeline stays reversible,
-  // including when the user stops in the middle of assembling an object.
   const card = Math.round(step);
-  const leave = ease((enter-.06)/.72);
-  let x = mix(hero.x,services.x,leave);
-  let cy = mix(hero.y,services.y,leave);
-  let size = mix(hero.size,services.size,leave);
-  let progress = clamp((enter-.38)/.62) + step;
-  let cover = 0;
-  if (y > end) {
-    for (const [i,[start,finish]] of spans.entries()) {
-      const travel = clamp((y-start)/(finish-start));
-      const t = ease(travel);
-      progress += travel;
-      x = mix(x,docks[i].x,t);
-      // Follow the opening of the 3D ring as it scrolls past the viewport.
-      // Ease into and out of the opening without moving over the copy.
-      const center = docks[0].y-y;
-      const orbitalY = stacked ? Math.max(line,center) : Math.max(h*.27,center);
-      const destination = i===0 ? orbitalY : line;
-      cy = mix(cy,destination,t);
-      size = mix(size,docks[i].size,t);
-      if(i<2) size *= 1-.25*4*t*(1-t);
-      if(i===1 && !stacked) x = mix(docks[0].x,docks[1].x,ease(travel*1.2));
-    }
-    if (stacked) {
-      const release = ease((y-docks[2].y+line+.13*h)/(.12*h));
-      const outgoing = ease((y-end)/(.15*h)) * (1-ease((y-end-.31*h)/(.2*h)));
-      cover = Math.max(outgoing, ease((y-docks[0].y+line+.06*h)/(.13*h))) * (1-release);
-    }
-    // Once the X has reached its reserved area, let it scroll away with the CTA.
-    cy = Math.min(cy, docks[2].y-y);
+  if(y<0){
+    const start = Math.max(-top+.1*h,portal.y-.39*h);
+    const travel = clamp((y-start)/Math.max(1,arrive-start));
+    const t = ease(travel);
+    const next = clamp(1+y/(h*(stacked ? .58 : .82)));
+    const toHero = ease(next);
+    const center = Math.max(stacked ? line : h*.27,portal.y-y);
+    const x = mix(mix(portal.x,graph.x,ease(travel*1.15)),hero.x,toHero);
+    const cy = mix(mix(center,line,t),hero.y,toHero);
+    const size = mix(mix(portal.size,graph.size,t)*(1-t*(1-t)),hero.size,toHero);
+    // Reserve a strip for the graph on small screens as the copy passes below.
+    const cover = stacked ? ease((y-portal.y+line+.06*h)/(.13*h))*(1-ease(next*2)) : 0;
+    return {enter,card,progress:travel+next,x,y:cy,size,cover,following:next===0};
   }
-  return { enter, card, progress, x, y:cy, size, cover, following:y>end };
+  const leave = ease((enter-.06)/.72);
+  const after = clamp((y-end)/Math.max(1,contact-end-.28*h));
+  const finish = ease(after);
+  const x = mix(mix(hero.x,services.x,leave),logo.x,finish);
+  const cy = Math.min(mix(mix(hero.y,services.y,leave),line,finish),logo.y-y);
+  const size = mix(mix(hero.size,services.size,leave),logo.size,finish);
+  const progress = 2 + clamp((enter-.38)/.62) + step + after;
+  return {enter,card,progress,x,y:cy,size,cover:0,following:y>end};
 }

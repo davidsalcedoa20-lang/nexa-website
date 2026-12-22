@@ -4,8 +4,8 @@ import './styles.css';
 import './responsive.css';
 import './catalog.css';
 
-const title = 'Nexa — Producción audiovisual, desarrollo web y marketing digital';
-const description = 'Pilotaje de dron, cubrimiento de eventos, videos de marca, diseño y desarrollo de sitios web y campañas en Meta Ads. Nexa, Colombia.';
+const title = 'Nexa — Desarrollo web, marketing digital y producción audiovisual';
+const description = 'Desarrollo de sitios web y aplicaciones, campañas en Meta Ads, pilotaje de dron, cubrimiento de eventos y videos de marca. Nexa, Colombia.';
 const url = 'https://www.nexaorigin.com/';
 const integrated = process.env.NEXA_STATIC === '1';
 

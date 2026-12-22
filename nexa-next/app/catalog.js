@@ -10,6 +10,7 @@ const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\
 function Templates({ close, show, initial, engine }) {
   const dialog = useRef(null);
   const stage = useRef(null);
+  const indexPanel = useRef(null);
   const tour = useRef(null);
   const [matches,setMatches] = useState(projects);
   const [query, setQuery] = useState('');
@@ -18,6 +19,11 @@ function Templates({ close, show, initial, engine }) {
   const [position, setPosition] = useState(initial);
   const count=matches.length;
   const current=matches[position];
+  function switchView(showIndex) {
+    if(showIndex===mosaic || !tour.current) return;
+    tour.current.grid(showIndex,position);
+    setGrid(showIndex);
+  }
   function search(value) {
     const terms=normalize(value).trim().split(/\s+/);
     const results=projects.filter(p=>{
@@ -25,6 +31,7 @@ function Templates({ close, show, initial, engine }) {
       return terms.every(term=>label.includes(term));
     });
     tour.current?.filter(results);
+    indexPanel.current?.scrollTo(0,0);
     setMatches(results);
     setPosition(0);
     setQuery(value);
@@ -48,10 +55,10 @@ function Templates({ close, show, initial, engine }) {
     tour.current=session;
     return ()=>{session.dispose();tour.current=null};
   },[engine,initial,show]);
-  return <dialog className="templates" data-flat={mosaic || !count || undefined}
+  return <dialog className="templates" data-flat={mosaic || !count || engine===null || undefined}
     onCancel={e=>{e.preventDefault();exit()}} ref={dialog} onClose={close} aria-label="Catálogo de plantillas"
     onKeyDown={e=>{
-      if(mosaic || e.target.tagName==='INPUT') return;
+      if(mosaic || !count || e.target.tagName==='INPUT') return;
       if(e.key==='ArrowLeft') tour.current?.move(-1);
       if(e.key==='ArrowRight') tour.current?.move(1);
     }}>
@@ -60,22 +67,26 @@ function Templates({ close, show, initial, engine }) {
       <h2>Portafolio web</h2>
       <label className="find">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-        <input onFocus={()=>tour.current?.pause()} type="search" aria-label="Buscar plantillas" placeholder="Buscar por sector o función" value={query} onChange={e=>search(e.target.value)}/>
+        <input disabled={engine===null} onFocus={()=>tour.current?.pause()} type="search" aria-label="Buscar plantillas" placeholder="Buscar por sector o función" value={query} onChange={e=>search(e.target.value)}/>
       </label>
-      {engine && <button className="view-switch" onClick={()=>{tour.current.grid(!grid,position);setGrid(!grid)}}>
-        {grid ? 'Vista 3D' : 'Cuadrícula'}
-      </button>}
+      {engine && <div className="view-switch" role="group" aria-label="Vista del portafolio">
+        <button aria-pressed={!mosaic} onClick={()=>switchView(false)}>3D</button>
+        <button aria-pressed={mosaic} onClick={()=>switchView(true)}>Índice</button>
+      </div>}
       <button className="close" aria-label="Cerrar catálogo" onClick={exit}>×</button>
     </div>
-    {!count ? <div className="no-results" role="status">
+    {engine===null ? <p className="no-results" role="status">Cargando portafolio…</p> : !count ? <div className="no-results" role="status">
       <p>No encontramos plantillas para esa búsqueda.</p>
       <button className="pill" onClick={()=>search('')}>Ver todas</button>
-    </div> : mosaic ? <div className="mosaic">
-      {matches.map((p,i)=><button key={p.image} onClick={()=>{setPosition(i);show(p)}}>
-        <img loading="lazy" src={'/catalogo/'+p.image+'.webp'} alt=""/>
-        <span>{p.name} <small>{p.type}</small></span>
-      </button>)}
-    </div> : <div className="showroom">
+    </div> : mosaic ? <section ref={indexPanel} className="project-index" aria-labelledby="projects-title">
+      <h3 id="projects-title">Proyectos</h3>
+      <div className="mosaic">
+        {matches.map((p,i)=><button key={p.image} onClick={()=>{setPosition(i);show(p)}} aria-haspopup="dialog">
+          <img loading="lazy" src={'/catalogo/'+p.image+'.webp'} alt=""/>
+          <span>{p.name}</span><small>{p.type}</small>
+        </button>)}
+      </div>
+    </section> : <div className="showroom">
       <div className="selection">
         <div className="controls">
           <button aria-label="Plantilla anterior" disabled={count<2} onClick={()=>tour.current?.move(-1)}>←</button>
@@ -101,7 +112,7 @@ export default function Catalog({show}) {
     <div id="planes" className="anchor" style={{top:0}}/>
     <div className="section-head">
       <div className="web-heading">
-        <h2 id="web-heading">Desarrollo web</h2>
+        <h1 id="web-heading">Desarrollo web</h1>
         <button className="pill" onClick={()=>launch(0)} aria-haspopup="dialog">Ver portafolio <span aria-hidden="true">↗</span></button>
       </div>
       <p>Diseñamos sitios web y tiendas en línea. También creamos aplicaciones móviles y de escritorio a la medida de tu negocio.</p>

@@ -12,7 +12,7 @@ export function startTour({el,target,stage,render,motion,projects,initial,select
   let turn=initial-(motion.matches?0:entrySeconds*stepsPerSecond);
   const origin=render.begin(initial,turn);
   let items=projects,goal=turn,active=initial,tilt=0,pitch=0;
-  let seconds=0,progress=motion.matches?1:0,leaving=false,hidden=false;
+  let seconds=0,progress=motion.matches?1:0,leaving=false,hidden=false,resume=false;
   let drag,frame,width,height,last,settle,auto=!motion.matches;
   const wrap=i=>(i%items.length+items.length)%items.length;
   stage.appendChild(el);
@@ -129,10 +129,16 @@ export function startTour({el,target,stage,render,motion,projects,initial,select
     move,
     toggle(){spin(!auto)},
     pause(){spin(false)},
-    filter(results){items=results;active=turn=goal=0;spin(false)},
+    filter(results){items=results;active=turn=goal=0;resume=false;spin(false)},
     grid(value,index){
-      hidden=value;spin(false);
-      if(!value){active=goal=turn=index;resize()}
+      hidden=value;
+      clearTimeout(settle);
+      if(value){resume=auto;spin(false)}
+      else {
+        active=goal=turn=index;
+        spin(resume && !motion.matches);
+        resize();
+      }
     },
     exit(){
       if(hidden || !items.length || motion.matches) return close();

@@ -7,7 +7,7 @@ import PortafolioAudiovisual from './portafolio';
 import Particles from './particles';
 import { measureJourney, sampleJourney } from './journey';
 
-const sections = [['audiovisual', 'Audiovisual'], ['web', 'Desarrollo web'], ['marketing', 'Marketing digital']];
+const sections = [['web', 'Desarrollo web'], ['marketing', 'Marketing digital'], ['audiovisual', 'Audiovisual']];
 const num = i => String(i + 1).padStart(2, '0');
 
 function Arrow({ direction = 'up' }) {
@@ -22,20 +22,28 @@ function Header() {
   const [open, setOpen] = useState(false);
   const [hide, setHide] = useState(false);
   const [past, setPast] = useState(false);
-  const [book, setBook] = useState(false);
-  const [web, setWeb] = useState(false);
+  const [current,setCurrent] = useState('web');
+  const active=current==='portafolio-audiovisual'?'audiovisual':current;
+  const catalog=current==='web'||current==='portafolio-audiovisual';
   const toggle = useRef(null);
   useEffect(()=>{
-    const observer=new IntersectionObserver(entries=>{
-      for(const entry of entries) {
-        const visible=entry.intersectionRatio>=.65;
-        if(entry.target.id==='web') setWeb(visible);
-        else setBook(visible);
-      }
-    },{threshold:.65});
-    observer.observe(document.getElementById('portafolio-audiovisual'));
-    observer.observe(document.getElementById('web'));
-    return ()=>observer.disconnect();
+    const targets=[...sections.map(([id])=>id),'portafolio-audiovisual'].map(id=>document.getElementById(id));
+    let observer;
+    function observe(){
+      observer?.disconnect();
+      const inset=Math.floor(window.innerHeight/2)-1;
+      observer=new IntersectionObserver(()=>{
+        const current=targets.find(el=>{
+          const box=el.getBoundingClientRect();
+          return box.top<=window.innerHeight/2 && box.bottom>window.innerHeight/2;
+        })?.id;
+        setCurrent(current);
+      },{rootMargin:'-'+inset+'px 0px',threshold:0});
+      targets.forEach(el=>observer.observe(el));
+    }
+    observe();
+    window.addEventListener('resize',observe);
+    return ()=>{observer.disconnect();window.removeEventListener('resize',observe)};
   },[]);
   useEffect(() => {
     let last = window.scrollY;
@@ -61,8 +69,7 @@ function Header() {
       window.removeEventListener('keydown', key);
     };
   }, [open]);
-  const active=book?'audiovisual':web?'web':null;
-  return <header className={(past ? 'past ' : '') + (open ? 'open' : active ? 'in-catalog' : hide ? 'hidden' : '')}
+  return <header className={(past ? 'past ' : '') + (open ? 'open' : catalog ? 'in-catalog' : hide ? 'hidden' : '')}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
     onClick={e => { if(e.target.closest('a')) setOpen(false); }}>
     <div className="wrap topbar">
@@ -136,17 +143,17 @@ function Journey({show}) {
     const h = stage.current.offsetHeight;
     window.scrollTo({top: root.current.offsetTop + h + (root.current.offsetHeight - 2*h)*index/max});
   }
-  return <section className="journey" ref={root} id="inicio" aria-label="Producción audiovisual">
-    <div id="audiovisual" className="anchor"/>
+  return <section className="journey" ref={root} id="audiovisual" aria-label="Producción audiovisual">
     <div id="dron" className="anchor"/>
+    <div className="hero-art" aria-hidden="true"><div className="ray"/><div className="giant">NEXA</div></div>
     <Particles tracking={tracking}/>
     <div className="stage" ref={stage}>
       <div className="hero wrap">
-        <h1><span>Creamos <em>historias</em></span><span>que <em>mueven</em> marcas.</span></h1>
+        <h2 className="story-title"><span>Creamos <em>historias</em></span><span>que <em>mueven</em> marcas.</span></h2>
         <div className="hero-bottom">
           <div className="intro">
             <p>Producción audiovisual en tierra y desde el aire. Filmamos tu marca, tus espacios y tus eventos.</p>
-            <a className="pill" href="#audiovisual">Ver servicios <Arrow direction="down"/></a>
+            <a className="pill" href="#dron">Ver servicios <Arrow direction="down"/></a>
           </div>
           <div className="shortcuts">
             {['Pilotaje de dron','Cubrimiento de eventos','Videos de marca'].map((name,i)=>
@@ -207,6 +214,11 @@ function Marketing() {
         <text><textPath href="#curve" startOffset="50%" textAnchor="middle">∞ Meta Ads　 ·　 Instagram　 ·　 Facebook　 ·　 WhatsApp　 ·　 Google Analytics</textPath></text>
       </svg>
     </div>
+  </section>;
+}
+
+function Contact() {
+  return <section className="wrap contact">
     <div className="banner" id="contacto">
       <div className="dock" aria-hidden="true"/>
       <h2>¿Hablamos de<br/>tu próximo <em>proyecto?</em></h2>
@@ -269,11 +281,12 @@ export default function Home() {
   const [entry,show]=useState(null);
   return <>
     <Header/>
-    <main>
-      <Journey show={show}/>
-      <PortafolioAudiovisual/>
+    <main id="inicio">
       <Catalog show={show}/>
       <Marketing/>
+      <Journey show={show}/>
+      <PortafolioAudiovisual/>
+      <Contact/>
     </main>
     <Footer/>
     {entry && <Details entry={entry} close={()=>show(null)}/>}

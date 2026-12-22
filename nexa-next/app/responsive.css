@@ -33,9 +33,9 @@
   .giant { top:20%; font-size:33vw; opacity:.072 }
   .ray { width:170vw; height:285vw; top:-81vw;left:-93vw; filter:blur(5vw) }
   .particles { width:min(112vw,60svh) }
-  .particle-field::before { content:''; position:absolute; inset:0 0 auto; height:36svh; background:linear-gradient(#020204 0% 76%,transparent);opacity:var(--cover,0) }
-  h1 { font-size:min(7.85vw,5.7svh); top:39%; line-height:1.24; text-shadow:0 2px 14px #000a }
-  h1 span+span { padding-left:1.22em }
+  .particle-field::before { content:''; position:absolute; inset:0 0 auto; height:36svh; background:linear-gradient(#020204 0% 86%,transparent);opacity:var(--cover,0) }
+  .story-title { font-size:min(7.85vw,5.7svh); top:39%; line-height:1.24; text-shadow:0 2px 14px #000a }
+  .story-title span+span { padding-left:1.22em }
   .hero { padding-bottom:4.8svh }
   .hero-bottom { display:block }
   .intro { max-width:100%; width:100% }
@@ -62,7 +62,8 @@
   .section-head h2 { font-size:clamp(29px,7.8vw,42px) }
   .section-head > p { width:100%; margin-top:1.3em }
   .chapter { padding-left:0 }
-  .marketing { padding-top:clamp(72px,11svh,120px); padding-bottom:20px; scroll-margin-top:30svh }
+  .contact { padding-block:7svh }
+.marketing { padding-top:clamp(72px,11svh,120px); padding-bottom:20px; scroll-margin-top:30svh }
   .chapter .dock,.marketing .chapter .dock { width:min(64vw,32svh); left:50%; transform:translate(-50%,-50%) }
   .campaigns { grid-template-columns:1fr; grid-template-rows:auto; gap:12px }
   article:first-child h3 { font-size:26px; max-width:none }
@@ -92,7 +93,7 @@
   .hero { padding-bottom:4svh }
   .intro p { margin-bottom:2svh; line-height:1.45 }
   .shortcuts { margin-top:3svh }
-  h1 { top:37% }
+  .story-title { top:37% }
 }
 @media (orientation:landscape) and (max-height:590px) {
   .topbar { height:50px }
@@ -101,7 +102,7 @@
   .intro { max-width:43%; font-size:12px }
   .intro p { font-size:12px; margin-bottom:10px }
   .shortcuts { display:none }
-  h1 { top:39%; font-size:7svh }
+  .story-title { top:39%; font-size:7svh }
   .particles { width:76svh }
   .particle-field::before { display:none }
   .chapter { padding-left:31vw }
