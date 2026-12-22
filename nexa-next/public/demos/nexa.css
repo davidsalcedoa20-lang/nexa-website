@@ -1,4 +1,8 @@
 /* Shared contact link. Keep each demo's own controls within reach. */
+nexa-agenda, nexa-reviews { display:block }
+@media (max-width: 900px) {
+  body[data-choosing-slot] :is(#nexa-demo,.wa,#pause,#help) { visibility:hidden }
+}
 #nexa-demo {
   --edge-gap: clamp(14px, 2vw, 26px);
   position: fixed;

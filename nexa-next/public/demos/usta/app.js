@@ -149,3 +149,5 @@ document.addEventListener('pointermove',e=>{
 })
 document.addEventListener('pointerleave',()=>{hover=-10000;tx=ty=0;$('#cursor').style.opacity=0})
 addEventListener('resize',resize);addEventListener('scroll',wake,{passive:true});document.fonts.ready.then(resize);resize()
+
+;document.querySelector("nexa-agenda").catalog={services, italian}

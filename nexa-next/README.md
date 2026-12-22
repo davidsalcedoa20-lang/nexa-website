@@ -39,6 +39,18 @@ Las cuatro piezas son fragmentos de 16 segundos de Nexa. Para reemplazar una, ac
 3. Exporta la versión estática a una carpeta privada fuera del repositorio. Revisa el código y los recursos de la demo antes de publicarla. Comprueba los formularios, las conexiones externas y los enlaces de contacto. Usa datos de ejemplo.
 4. Ejecuta la importación y comprueba la búsqueda, la ficha, «Ver demo» y el mensaje de WhatsApp en una ventana privada.
 
+## Agenda y reseñas de las plantillas de servicios
+
+Clarena, ATLAS, PureSmile y USTA incluyen una agenda al final de cada demo. El botón de reserva conserva el servicio o el especialista. El calendario ofrece horas de ejemplo durante los próximos 180 días, según la hora local del visitante. El archivo ICS crea un recordatorio tentativo de 30 minutos. La demo no guarda datos personales, envía solicitudes ni confirma citas.
+
+Las opiniones de ejemplo se identifican en pantalla. Para usar un negocio real, configura cada plantilla por separado en Vercel. Sustituye `<SITIO>` por `CLARENA`, `ATLAS`, `PURESMILE` o `USTA`.
+
+- Para enlazar la ficha sin descargar opiniones, configura `DEMO_<SITIO>_MAPS_URL` y, opcionalmente, `DEMO_<SITIO>_REVIEW_URL` con los enlaces oficiales de la ficha y del formulario de reseña.
+- Para mostrar opiniones dentro de la página, configura `DEMO_<SITIO>_PLACE_ID` y la variable de servidor `DEMO_GOOGLE_PLACES_KEY`. Usa una clave restringida a Places API (New), con cuotas y facturación revisadas. Nunca incluyas la clave en HTML o JavaScript público. La función `api/demo-reviews.js` consulta [Place Details](https://developers.google.com/maps/documentation/places/web-service/place-details) cuando el visitante se acerca a la sección. Las reseñas se muestran con la autoría, enlaces y orden de Google Maps.
+- Despliega los cambios y verifica `/api/demo-reviews?site=atlas&lang=en` para la plantilla seleccionada. El campo `mode` indica `demo`, `links`, `live` o `unavailable`. Si la consulta falla con una ficha configurada, se muestran sus enlaces o un botón de reintento.
+
+El despliegue de Nexa incluye la función de servidor. En una exportación exclusivamente estática, publica también la carpeta `api` con un servidor compatible para conectar Google. El calendario y las opiniones de ejemplo funcionan en el alojamiento estático.
+
 ## Actualizar una demo
 
 Desde `nexa-next`, ejecuta `node scripts/sync-demos.mjs <carpeta-de-exportaciones> majeste` con la nueva versión. El script busca `majeste/dist` o `majeste/.sites-checkout/dist`, copia los archivos públicos a `public/demos/majeste` e incorpora el enlace de contacto. Omite el último argumento para procesar todo el catálogo. El estilo compartido está en `public/demos/nexa.css`.

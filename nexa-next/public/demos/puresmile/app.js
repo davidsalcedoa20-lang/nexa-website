@@ -111,6 +111,8 @@ const about=[
  ['Personalized Care','Start with a conversation about your priorities, from a simple checkup to a change in the look of your smile.']
 ]
 function book(i){
+ const agenda=document.querySelector("nexa-agenda")
+ if(agenda?.choose) return agenda.choose(i === '' ? 0 : Number(i)+1)
  show('<h2>Book a consultation</h2><small>Preview only. This form does not contact a clinic or reserve a time.</small><form><label>Visit type<select name="treatment"><option>First consultation</option>'+services.map((s,j)=>'<option '+(String(j)===i?'selected':'')+'>'+s[0]+'</option>').join('')+'</select></label><label>Preferred date<input name="date" type="date" required></label><label>Preferred time<select name="time"><option>9:00 AM</option><option>11:30 AM</option><option>2:00 PM</option><option>4:00 PM</option></select></label><button type="submit" class="pill">Preview visit</button></form>')
  const now=new Date()
  $('input[type=date]').min=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
@@ -146,3 +148,5 @@ document.addEventListener('click',e=>{
 })
 dialog.onclick=e=>{const r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()}
 document.onkeydown=e=>{if(e.key==='Escape')nav(false)}
+
+;document.querySelector("nexa-agenda").catalog={services}

@@ -8,6 +8,14 @@ const targets = projects.filter(p => !selected || p.image === selected);
 if (!source || !targets.length) throw Error('Uso: node scripts/sync-demos.mjs <carpeta de exportaciones> [plantilla]');
 const output = resolve(import.meta.dirname, '../public/demos');
 const allowed = new Set(['.html', '.js', '.css', '.webp', '.png', '.ttf', '.woff', '.woff2', '.txt']);
+// Use the source template's service names and selection instead of copying
+// its catalog into a second calendar. Keep the old dialog as a fallback.
+const appointments = {
+  clarena: ['function appointment(idx,initial){', 'idx, initial?.site ?? place', '{services, doctors, places, reviews}'],
+  atlas: ['function book(){', 'active', '{doctors}'],
+  puresmile: ['function book(i){', "i === '' ? 0 : Number(i)+1", '{services}'],
+  usta: [null, null, '{services, italian}']
+};
 
 function escapeHtml(value) {
   return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -16,6 +24,14 @@ function escapeHtml(value) {
 // The original Majesté export calls showPanel for both the bag and Maison
 // but omits its definition. Stop applying this fix once it ships upstream.
 function prepareScript(slug, js) {
+  if (appointments[slug]) {
+    const [signature, selection, catalog] = appointments[slug];
+    if (signature) {
+      if (!js.includes(signature)) throw Error('Revisa el enlace de agenda de ' + slug);
+      js = js.replace(signature, signature + '\n const agenda=document.querySelector("nexa-agenda")\n if(agenda?.choose) return agenda.choose(' + selection + ')');
+    }
+    return js + '\n;document.querySelector("nexa-agenda").catalog=' + catalog + '\n';
+  }
   if (slug === 'majeste' && js.includes("showPanel('bag'") && !/function showPanel\b|\bshowPanel\s*=/.test(js)) {
     return js.replace('function showBag(){', `function showPanel(type, markup){
  modalType=type
@@ -55,7 +71,24 @@ function decorate(html, project) {
   if (image === 'usta') {
     // The original agency contact is a third party. Quote requests go to Nexa.
     html = html.replace('<a href="mailto:hello@usta.agency">hello@usta.agency</a>',
-      '<a href="' + link + '" target="_blank" rel="noopener noreferrer">WhatsApp · Nexa</a>');
+      '<a href="' + link + '" target="_blank" rel="noopener noreferrer">WhatsApp · Nexa</a>')
+      .replace('</nav>', '<a href="#agenda" data-it="Prenota una call">Book a call</a></nav>')
+      .replace('</div><footer>USTA', '<p><a href="#agenda" data-it="Prenota una call ↘">Book a call ↘</a></p></div><footer>USTA');
+  }
+  if (appointments[image]) {
+    let fallback = '';
+    if (image === 'clarena') {
+      // Keep the original reviews available until the enhanced view mounts.
+      const block = html.match(/<section id="reviews"[\s\S]*?<\/section>/)?.[0];
+      if (!block) throw Error('Revisa las opiniones de Clarena');
+      fallback = block.replace('id="reviews"', '');
+      html = html.replace(block, '').replace('<a href="#reviews">Reviews</a><a href="#locations">Locations</a>', '<a href="#locations">Locations</a><a href="#reviews">Reviews</a>');
+    }
+    html = html.replace('src="app.js"', 'src="app.js?agenda=1"').replace('</main>', [
+      '<nexa-agenda id="agenda" data-site="' + image + '"></nexa-agenda>',
+      '<nexa-reviews id="reviews" data-site="' + image + '">' + fallback + '</nexa-reviews>',
+      '</main>'
+    ].join('\n')).replace('</body>', '\n<script defer src="/demos/servicios.js"></script></body>');
   }
   return html.replace('<head>', '<head>\n<base href="' + url + '">')
     .replace('</head>', '\n' + tags + '\n</head>')

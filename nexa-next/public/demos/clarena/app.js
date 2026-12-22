@@ -68,6 +68,8 @@ function opening(){
 }
 const options=items=>items.map((v,i)=>'<option value="'+i+'">'+v[0]+'</option>').join('')
 function appointment(idx,initial){
+ const agenda=document.querySelector("nexa-agenda")
+ if(agenda?.choose) return agenda.choose(idx, initial?.site ?? place)
  panel('Appointment preview','Book a visit','<form><label>Service<select name="care">'+options(services)+'</select></label><p class="assigned"></p><label>Location<select name="site">'+options(places)+'</select></label><label>Preferred date<input type="date" name="day" required></label><label>Preferred time<select name="time"></select></label><small>This preview uses sample times. No request will be sent.</small><button class="pill" type="submit">Review visit<i>'+icon('calendar')+'</i></button></form>')
  const form=$('form'),f=form.elements,now=new Date()
  f.care.value=idx;f.site.value=initial?.site??place;f.day.min=new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
@@ -112,3 +114,5 @@ function position(){
  links.forEach(([a])=>a.classList.toggle('active',a===active?.[0]))
 }
 position();addEventListener('scroll',position,{passive:true})
+
+;document.querySelector("nexa-agenda").catalog={services, doctors, places, reviews}

@@ -49,6 +49,8 @@ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 const bookButton='<button class="primary" data-book>Book a Visit</button>'
 const paras=(...args)=>args.map(p=>'<p>'+p+'</p>').join('')
 function book(){
+ const agenda=document.querySelector("nexa-agenda")
+ if(agenda?.choose) return agenda.choose(active)
  openPanel('Appointment preview','Book a Visit','<form><label>Specialist<select name="doctor">'+doctors.map(([n,r],i)=>'<option value="'+i+'" '+(active===i?'selected':'')+'>'+n+' · '+r+'</option>').join('')+'</select></label><label>Preferred date<input type="date" name="date" required></label><label>Preferred time<select name="time"><option>Morning</option><option>Afternoon</option></select></label><small>Demo only. This preview does not send a request or reserve an appointment.</small><button class="primary">Review visit</button></form>')
  const form=$('form'),today=new Date()
  form.elements.date.min=new Date(+today-today.getTimezoneOffset()*60000).toISOString().slice(0,10)
@@ -102,3 +104,5 @@ if(!reduced){
  }
  new IntersectionObserver(([v])=>{cancelAnimationFrame(raf);if(v.isIntersecting)raf=requestAnimationFrame(animate)}).observe(hero)
 }
+
+;document.querySelector("nexa-agenda").catalog={doctors}

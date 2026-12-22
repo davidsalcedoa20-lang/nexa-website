@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Clarena — Medical Center</title><meta name="robots" content="noindex"><meta name="theme-color" content="#f6faff">
 <link rel="preload" href="images/welcome.webp" as="image"><link rel="preload" href="fonts/Inter_400Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+<link rel="stylesheet" href="style.css"><script src="app.js?agenda=1" defer></script>
 
 <link rel="icon" href="/nexa.png">
 <meta property="og:title" content="Clarena · Portafolio de Nexa">
@@ -22,7 +22,7 @@
 <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 </defs></svg>
 <header><a class="brand" href="#home"><svg><use href="#brand"/></svg>Clarena</a>
-<nav id="mainnav"><a href="#about">About us</a><a href="#services">Services</a><a href="#doctors">Doctors</a><a href="#reviews">Reviews</a><a href="#locations">Locations</a></nav>
+<nav id="mainnav"><a href="#about">About us</a><a href="#services">Services</a><a href="#doctors">Doctors</a><a href="#locations">Locations</a><a href="#reviews">Reviews</a></nav>
 <div class="tools"><button class="hours" data-hours><svg><use href="#clock"/></svg>Opening hours</button><button class="pill" data-book>Book <span class="long">an appointment</span><span class="short">a visit</span><i><svg><use href="#calendar"/></svg></i></button><button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mainnav"><b></b><b></b></button></div>
 </header>
 <main>
@@ -46,15 +46,18 @@
 </section>
 <section id="doctors" class="wrap"><div class="row enter"><div><div class="tag">Our doctors</div><h2>Meet our experienced<br>medical professionals</h2></div><button class="pill" data-book>Book a visit<i><svg><use href="#calendar"/></svg></i></button></div>
 <div class="team enter"></div></section>
-<section id="reviews" class="wrap"><div class="center enter"><div class="tag">Patient experiences</div><h2>What our patients say</h2><p>Illustrative reviews for this concept clinic.</p></div>
-<div class="review-grid enter"><div class="rating summary"><strong>4.8</strong><div class="stars">★★★★★</div><small>Sample patient rating</small></div><div class="quotes" aria-live="polite"></div></div>
-<div class="controls"><button data-slide="-1" aria-label="Previous review"><svg><use href="#left"/></svg></button><button data-slide="1" aria-label="Next review"><svg><use href="#right"/></svg></button></div></section>
+
 <section id="locations" class="wrap"><div class="location-layout enter"><div><div class="tag">Find us</div><h2>Convenient care for<br>your family, close by</h2><p>Explore the clinic’s sample campus map.</p><div class="places"></div><button class="hours" data-hours><svg><use href="#clock"/></svg>Opening hours</button></div>
 <div class="campus"><div class="blocks" aria-hidden="true"></div><span class="street one">West Avenue</span><span class="street two">Central Walk</span><span class="street three">East Avenue</span><div class="pins"></div><div class="mapcard glass"></div></div></div></section>
+<nexa-agenda id="agenda" data-site="clarena"></nexa-agenda>
+<nexa-reviews id="reviews" data-site="clarena"><section  class="wrap"><div class="center enter"><div class="tag">Patient experiences</div><h2>What our patients say</h2><p>Illustrative reviews for this concept clinic.</p></div>
+<div class="review-grid enter"><div class="rating summary"><strong>4.8</strong><div class="stars">★★★★★</div><small>Sample patient rating</small></div><div class="quotes" aria-live="polite"></div></div>
+<div class="controls"><button data-slide="-1" aria-label="Previous review"><svg><use href="#left"/></svg></button><button data-slide="1" aria-label="Next review"><svg><use href="#right"/></svg></button></div></section></nexa-reviews>
 </main>
 <footer><a class="brand" href="#home"><svg><use href="#brand"/></svg>Clarena</a><small>Concept clinic · Fictional staff, locations and appointment times</small><button data-book class="pill">Book a visit<i><svg><use href="#calendar"/></svg></i></button></footer>
 <dialog aria-labelledby="panelTitle"><button class="close" aria-label="Close"><svg><use href="#plus"/></svg></button><div class="inside"></div></dialog>
 
+<script defer src="/demos/servicios.js"></script>
 <a id="nexa-demo" lang="es" data-demo="clarena" href="https://wa.me/573132932194?text=Hola%2C%20Nexa.%20Quiero%20una%20p%C3%A1gina%20como%20esta%20(Clarena).%20%C2%BFMe%20pueden%20cotizar%20el%20desarrollo%3F%0Ahttps%3A%2F%2Fwww.nexaorigin.com%2Fdemos%2Fclarena%2F" target="_blank" rel="noopener noreferrer"
   aria-label="Quiero una página como esta. Consultar a Nexa por WhatsApp sobre Clarena en otra pestaña">
   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
