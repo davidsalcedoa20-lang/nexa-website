@@ -112,7 +112,7 @@ export default function Catalog({show}) {
     <div id="planes" className="anchor" style={{top:0}}/>
     <div className="section-head">
       <div className="web-heading">
-        <h1 id="web-heading">Desarrollo web</h1>
+        <h2 id="web-heading">Desarrollo web</h2>
         <button className="pill" onClick={()=>launch(0)} aria-haspopup="dialog">Ver portafolio <span aria-hidden="true">↗</span></button>
       </div>
       <p>Diseñamos sitios web y tiendas en línea. También creamos aplicaciones móviles y de escritorio a la medida de tu negocio.</p>

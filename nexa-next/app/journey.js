@@ -16,6 +16,7 @@ export function measureJourney(main, box, stage, max) {
   const stacked = window.matchMedia('(max-width:760px)').matches && !short;
   const end = box.offsetHeight - h;
   const pageY = window.scrollY - top;
+  const web = main.querySelector('#web').getBoundingClientRect().top + pageY;
   const marketing = main.querySelector('#marketing .section-head').getBoundingClientRect().top + pageY;
   const contact = main.querySelector('.banner').getBoundingClientRect().top + pageY;
   const docks = [...main.querySelectorAll('.dock')].map(el=>{
@@ -38,38 +39,45 @@ export function measureJourney(main, box, stage, max) {
   };
   const line = h * (stacked ? .195 : .5);
   const arrive = marketing - h*(stacked ? .415 : .32);
-  return { top, h, end, max, hero, services, docks, line, stacked, arrive, contact };
+  return { top, h, end, web, max, hero, services, docks, line, stacked, arrive, contact };
 }
 
-// All distances are measured from the audiovisual introduction. Negative
-// offsets run through the web portal and marketing before reaching the sphere.
+// A single timeline follows the page in both directions. Positions are
+// relative to the start of the audiovisual cards, including the earlier stops.
 export function sampleJourney(layout, scroll) {
-  const { top, h, end, max, hero, services, docks, line, stacked, arrive, contact } = layout;
+  const { top, h, end, web, max, hero, services, docks, line, stacked, arrive, contact } = layout;
   const [portal,graph,logo] = docks;
   const y = scroll - top;
-  const enter = clamp(y/h);
-  const step = max * clamp((y-h)/(end-h));
+  const enter = clamp(scroll/h);
+  const step = max * clamp(y/end);
   const card = Math.round(step);
+  if(y<web){
+    // Meet the moving centre of the ring before it settles in the viewport.
+    const progress = clamp((enter-.07)/.85);
+    const t = ease(progress);
+    const x = mix(hero.x,portal.x,ease(progress*1.25));
+    const cy = mix(hero.y,Math.min(h*.86,portal.y-y),t);
+    const size = mix(hero.size,portal.size,t);
+    return {enter,card,progress,x,y:cy,size,cover:0,following:true};
+  }
   if(y<0){
-    const start = Math.max(-top+.1*h,portal.y-.39*h);
+    const start = Math.max(web+.1*h,portal.y-.39*h);
     const travel = clamp((y-start)/Math.max(1,arrive-start));
     const t = ease(travel);
     const next = clamp(1+y/(h*(stacked ? .58 : .82)));
-    const toHero = ease(next);
+    const toDrone = ease(next);
     const center = Math.max(stacked ? line : h*.27,portal.y-y);
-    const x = mix(mix(portal.x,graph.x,ease(travel*1.15)),hero.x,toHero);
-    const cy = mix(mix(center,line,t),hero.y,toHero);
-    const size = mix(mix(portal.size,graph.size,t)*(1-t*(1-t)),hero.size,toHero);
-    // Reserve a strip for the graph on small screens as the copy passes below.
+    const x = mix(mix(portal.x,graph.x,ease(travel*1.15)),services.x,toDrone);
+    const cy = mix(mix(center,line,t),services.y,toDrone);
+    const size = mix(mix(portal.size,graph.size,t)*(1-t*(1-t)),services.size,toDrone);
     const cover = stacked ? ease((y-portal.y+line+.06*h)/(.13*h))*(1-ease(next*2)) : 0;
-    return {enter,card,progress:travel+next,x,y:cy,size,cover,following:next===0};
+    return {enter,card,progress:1+travel+next,x,y:cy,size,cover,following:next===0};
   }
-  const leave = ease((enter-.06)/.72);
   const after = clamp((y-end)/Math.max(1,contact-end-.28*h));
   const finish = ease(after);
-  const x = mix(mix(hero.x,services.x,leave),logo.x,finish);
-  const cy = Math.min(mix(mix(hero.y,services.y,leave),line,finish),logo.y-y);
-  const size = mix(mix(hero.size,services.size,leave),logo.size,finish);
-  const progress = 2 + clamp((enter-.38)/.62) + step + after;
+  const x = mix(services.x,logo.x,finish);
+  const cy = Math.min(mix(services.y,line,finish),logo.y-y);
+  const size = mix(services.size,logo.size,finish);
+  const progress = 3 + step + after;
   return {enter,card,progress,x,y:cy,size,cover:0,following:y>end};
 }

@@ -22,7 +22,7 @@ function Header() {
   const [open, setOpen] = useState(false);
   const [hide, setHide] = useState(false);
   const [past, setPast] = useState(false);
-  const [current,setCurrent] = useState('web');
+  const [current,setCurrent] = useState(null);
   const active=current==='portafolio-audiovisual'?'audiovisual':current;
   const catalog=current==='web'||current==='portafolio-audiovisual';
   const toggle = useRef(null);
@@ -95,6 +95,7 @@ function HeroIcon({ index }) {
 }
 
 function Journey({show}) {
+  const opening = useRef(null);
   const root = useRef(null);
   const stage = useRef(null);
   const touch = useRef(null);
@@ -104,6 +105,7 @@ function Journey({show}) {
 
   useEffect(() => {
     const box = root.current;
+    const intro = opening.current;
     const screen = stage.current;
     const main = box.closest('main');
     let layout;
@@ -113,9 +115,9 @@ function Journey({show}) {
       const frame = sampleJourney(layout, window.scrollY);
       const old = tracking.current;
       tracking.current = frame;
-      if (frame.enter !== old?.enter) box.style.setProperty('--enter', frame.enter);
+      if (frame.enter !== old?.enter) intro.style.setProperty('--enter', frame.enter);
       if ((frame.enter >= .49) !== (old?.enter >= .49)) {
-        box.toggleAttribute('data-past-intro',frame.enter >= .49);
+        intro.toggleAttribute('data-past-intro',frame.enter >= .49);
       }
       if (frame.card !== old?.card) {
         screen.style.setProperty('--step', frame.card);
@@ -130,7 +132,7 @@ function Journey({show}) {
     function schedule() { if(!raf) raf = requestAnimationFrame(update); }
     measure();
     const observer = new ResizeObserver(measure);
-    [main, box, screen, ...main.querySelectorAll('.chapter, .banner, .orbit, .nx-album')].forEach(el=>observer.observe(el));
+    [main, intro, box, screen, ...main.querySelectorAll('.chapter, .banner, .orbit, .nx-album')].forEach(el=>observer.observe(el));
     window.addEventListener('scroll',schedule,{passive:true});
     return ()=> {
       cancelAnimationFrame(raf);
@@ -141,19 +143,18 @@ function Journey({show}) {
 
   function slide(index) {
     const h = stage.current.offsetHeight;
-    window.scrollTo({top: root.current.offsetTop + h + (root.current.offsetHeight - 2*h)*index/max});
+    window.scrollTo({top: root.current.offsetTop + (root.current.offsetHeight - h)*index/max});
   }
-  return <section className="journey" ref={root} id="audiovisual" aria-label="Producción audiovisual">
-    <div id="dron" className="anchor"/>
-    <div className="hero-art" aria-hidden="true"><div className="ray"/><div className="giant">NEXA</div></div>
-    <Particles tracking={tracking}/>
-    <div className="stage" ref={stage}>
+  return <>
+    <section className="opening" ref={opening} id="inicio" aria-labelledby="intro-title">
+      <div className="hero-art" aria-hidden="true"><div className="ray"/><div className="giant">NEXA</div></div>
+      <Particles tracking={tracking}/>
       <div className="hero wrap">
-        <h2 className="story-title"><span>Creamos <em>historias</em></span><span>que <em>mueven</em> marcas.</span></h2>
+        <h1 className="story-title" id="intro-title"><span>Creamos <em>historias</em></span><span>que <em>mueven</em> marcas.</span></h1>
         <div className="hero-bottom">
           <div className="intro">
             <p>Producción audiovisual en tierra y desde el aire. Filmamos tu marca, tus espacios y tus eventos.</p>
-            <a className="pill" href="#dron">Ver servicios <Arrow direction="down"/></a>
+            <a className="pill" href="#web">Ver servicios <Arrow direction="down"/></a>
           </div>
           <div className="shortcuts">
             {['Pilotaje de dron','Cubrimiento de eventos','Videos de marca'].map((name,i)=>
@@ -161,40 +162,47 @@ function Journey({show}) {
           </div>
         </div>
       </div>
-      <div className="services">
-        <div className="service-head">
-          <h2>Audiovisual</h2>
-          <div className="controls">
-            <span aria-live="polite">{num(active)} <small>/ {num(max)}</small></span>
-            <button onClick={()=>slide(active-1)} disabled={active===0} aria-label="Servicio anterior"><Arrow direction="left"/></button>
-            <button onClick={()=>slide(active+1)} disabled={active===max} aria-label="Servicio siguiente"><Arrow direction="right"/></button>
+    </section>
+    <Catalog show={show}/>
+    <Marketing/>
+    <section className="journey" ref={root} id="audiovisual" aria-label="Producción audiovisual">
+      <div id="dron" className="anchor"/>
+      <div className="stage" ref={stage}>
+        <div className="services">
+          <div className="service-head">
+            <h2>Audiovisual</h2>
+            <div className="controls">
+              <span aria-live="polite">{num(active)} <small>/ {num(max)}</small></span>
+              <button onClick={()=>slide(active-1)} disabled={active===0} aria-label="Servicio anterior"><Arrow direction="left"/></button>
+              <button onClick={()=>slide(active+1)} disabled={active===max} aria-label="Servicio siguiente"><Arrow direction="right"/></button>
+            </div>
+          </div>
+          <div className="track" onTouchStart={e=>{ touch.current=e.touches.length===1?e.touches[0]:null; }}
+            onTouchEnd={e=>{
+              if (!touch.current) return;
+              const dx=touch.current.clientX-e.changedTouches[0].clientX;
+              const dy=touch.current.clientY-e.changedTouches[0].clientY;
+              touch.current=null;
+              if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5) {
+                slide(Math.max(0,Math.min(max,active+Math.sign(dx))));
+              }
+            }}>
+            {services.map((s,i)=><button className={'service '+(i===active?'current':'')} key={s.title}
+              tabIndex={i===active?0:-1}
+              onFocus={e=>{ if(e.target.matches(':focus-visible') && window.scrollY < root.current.offsetTop) slide(i); }}
+              onClick={()=> i===active ? show(s) : slide(i)}
+              aria-label={(i===active?'Más sobre ':'Mostrar ')+s.title}>
+              <span className="number">{num(i)}</span>
+              <Arrow/>
+              <strong>{s.title}</strong>
+              <span className="info">{s.intro}</span>
+              <span className="items">{s.items.map(item=><span key={item}>{item}</span>)}</span>
+            </button>)}
           </div>
         </div>
-        <div className="track" onTouchStart={e=>{ touch.current=e.touches.length===1?e.touches[0]:null; }}
-          onTouchEnd={e=>{
-            if (!touch.current) return;
-            const dx=touch.current.clientX-e.changedTouches[0].clientX;
-            const dy=touch.current.clientY-e.changedTouches[0].clientY;
-            touch.current=null;
-            if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5) {
-              slide(Math.max(0,Math.min(max,active+Math.sign(dx))));
-            }
-          }}>
-          {services.map((s,i)=><button className={'service '+(i===active?'current':'')} key={s.title}
-            tabIndex={i===active?0:-1}
-            onFocus={e=>{ if(e.target.matches(':focus-visible') && tracking.current?.enter < 1) slide(i); }}
-            onClick={()=> i===active ? show(s) : slide(i)}
-            aria-label={(i===active?'Más sobre ':'Mostrar ')+s.title}>
-            <span className="number">{num(i)}</span>
-            <Arrow/>
-            <strong>{s.title}</strong>
-            <span className="info">{s.intro}</span>
-            <span className="items">{s.items.map(item=><span key={item}>{item}</span>)}</span>
-          </button>)}
-        </div>
       </div>
-    </div>
-  </section>;
+    </section>
+  </>;
 }
 
 function Marketing() {
@@ -281,9 +289,7 @@ export default function Home() {
   const [entry,show]=useState(null);
   return <>
     <Header/>
-    <main id="inicio">
-      <Catalog show={show}/>
-      <Marketing/>
+    <main>
       <Journey show={show}/>
       <PortafolioAudiovisual/>
       <Contact/>

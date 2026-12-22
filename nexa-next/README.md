@@ -12,9 +12,9 @@ Vercel publica la portada de esta carpeta en [nexaorigin.com](https://www.nexaor
 
 ## Composición
 
-En [el reel de Moncy Yohannan](https://www.instagram.com/reel/DSkOkCVDOwg/) la portada combina un fondo negro, una luz lateral, un nombre de marca de gran tamaño y una esfera de partículas detrás del titular. La letra en cursiva marca el ritmo de las dos líneas. La introducción de Audiovisual conserva esa composición y usa los accesos a dron, eventos y videos en el espacio de las cifras.
+En [el reel de Moncy Yohannan](https://www.instagram.com/reel/DSkOkCVDOwg/) la portada combina un fondo negro, una luz lateral, un nombre de marca de gran tamaño y una esfera de partículas detrás del titular. La portada de Nexa conserva esa composición y ofrece accesos directos a dron, eventos y videos de marca.
 
-La página abre con Desarrollo web. Las partículas forman el símbolo de código en el centro del anillo y se transforman en una gráfica para Marketing digital. En Audiovisual, la nube se vuelve una esfera, un dron, una cámara, un botón de reproducción y una onda de audio. Después del libro aparece la X de Nexa junto al contacto.
+La portada abre con «Creamos historias que mueven marcas». Al bajar o pulsar «Ver servicios», la esfera se transforma en el símbolo de código del anillo de Desarrollo web. Luego las partículas forman una gráfica en Marketing digital. En Audiovisual aparecen el dron, la cámara, el botón de reproducción y la onda de audio. Después del libro aparece la X de Nexa junto al contacto.
 
 El desplazamiento controla cuánto se ha formado cada figura. Al detenerse, los puntos flotan en esa posición intermedia. Al subir, recorren el mismo camino en sentido inverso. Las tarjetas conservan sus transiciones y se pueden recorrer con las flechas o deslizando el dedo. Si está activada la preferencia de movimiento reducido, el desplazamiento sigue mostrando las figuras intermedias y se desactiva la flotación automática.
 

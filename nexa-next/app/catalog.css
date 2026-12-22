@@ -13,7 +13,7 @@
 }
 .catalog .section-head { display:block; position:relative; z-index:1; margin:0 }
 .web-heading { display:flex; align-items:center; gap:1.6vw; margin-bottom:2vw }
-.web-heading h1 { margin:0;line-height:1.13;letter-spacing:-.047em;font-size:clamp(28px,3.48vw,61px); white-space:nowrap; font-weight:620 }
+.web-heading h2 { margin:0;line-height:1.13;letter-spacing:-.047em;font-size:clamp(28px,3.48vw,61px); white-space:nowrap; font-weight:620 }
 .web-heading .pill { white-space:nowrap; padding:.78em 1.24em; font-weight:600; font-size:clamp(13px,1.15vw,19px); gap:.65em; background:linear-gradient(110deg,#0074fe,#4636f4 57%,#9424db); border-color:#b8ceff; box-shadow:inset 0 0 7px #cbe4ff9c,0 0 18px #5044ff8e }
 .web-heading .pill:hover { box-shadow:inset 0 0 8px #cbe4ffbd,0 0 25px #6c4cffbc }
 .web-heading span,.selection .pill span { line-height:.8; font-size:1.25em }
@@ -100,7 +100,7 @@ dialog.templates[data-flat] {--sky:1!important;--hud:1!important;--edge:clamp(24
 @media (max-width:850px) {.mosaic {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px) {.mosaic {grid-template-columns:1fr;gap:28px}}
 @media (min-width:761px) and (max-width:970px) {
-  .web-heading h1 {font-size:3.4vw}
+  .web-heading h2 {font-size:3.4vw}
   .web-heading .pill {font-size:12px;padding:.8em 1em}
   .catalog .section-head>p {font-size:15px}
 }
@@ -109,7 +109,7 @@ dialog.templates[data-flat] {--sky:1!important;--hud:1!important;--edge:clamp(24
   .portal { order:-1; width:min(109%,52svh);flex:none }
   .catalog .section-head {width:100%}
   .web-heading {gap:2.8vw; justify-content:space-between; margin:0 0 20px; flex-wrap:wrap}
-  .web-heading h1 {font-size:clamp(22px,6vw,36px)}
+  .web-heading h2 {font-size:clamp(22px,6vw,36px)}
   .web-heading .pill {font-size:clamp(11px,3vw,15px); padding:.82em 1em}
   .catalog .section-head>p {width:100%;margin-top:0;font-size:clamp(14px,3.8vw,17px)}
   .catalog .section-head>p+p { margin-top:.65em }
@@ -139,7 +139,7 @@ dialog.templates[data-flat] {--sky:1!important;--hud:1!important;--edge:clamp(24
 @media (orientation:landscape) and (max-height:590px) {
   .catalog.chapter {display:grid; padding:8svh 0 4svh;grid-template-columns:52% 48%;gap:0}
   .web-heading { flex-wrap:wrap; justify-content:start;gap:1.6vw;margin-bottom:12px }
-  .web-heading h1 {font-size:clamp(20px,3.4vw,29px)}
+  .web-heading h2 {font-size:clamp(20px,3.4vw,29px)}
   .web-heading .pill {font-size:11px}
   .catalog .section-head>p {font-size:clamp(12px,1.8vw,15px)}
   .portal { order:0;width:min(49vw,86svh) }

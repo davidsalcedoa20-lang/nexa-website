@@ -12,9 +12,9 @@ const vertexShader = `
   mat2 turn(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }
 
   vec3 destination(float n) {
-    if(n < .5) return codeShape;
-    if(n < 1.5) return graphShape;
-    if(n < 2.5) return position;
+    if(n < .5) return position;
+    if(n < 1.5) return codeShape;
+    if(n < 2.5) return graphShape;
     if(n < 3.5) return drone;
     if(n < 4.5) return cameraShape;
     if(n < 5.5) return playShape;
@@ -41,7 +41,7 @@ const vertexShader = `
     p.xy += vec2(-path.y,path.x)*(.29*bend);
     p.xy = turn(.19*bend*position.z)*p.xy;
     p.z += .24*bend*position.z;
-    float body = smoothstep(0.,1.,abs(progress-2.));
+    float body = smoothstep(0.,1.,progress);
     float ripple = sin(6.*p.y + 4.*p.z + t*2.)*cos(3.*p.x-t);
     p *= 1. + mix(.057,.018,body)*ripple;
     // Loose grains orbit the denser core. Their phase and color follow
@@ -58,7 +58,7 @@ const vertexShader = `
     p.xy += d*exp(-dot(d,d)*12.)*.70;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.);
     float size = .40 + 1.35*pow(seed,3.) + .11*sin(t*4.+phase);
-    float inCatalog = 1.-smoothstep(0.,.85,progress);
+    float inCatalog = 1.-smoothstep(0.,.85,abs(progress-1.));
     gl_PointSize = max(1.4,scale*size*(1.+p.z*.24)*(1.+.27*inCatalog));
     float white = smoothstep(.26,.97,hash(id*3.85));
     float brand = smoothstep(6.,7.,progress);
@@ -105,7 +105,7 @@ function webGL(canvas, context, THREE, data) {
 function flat(canvas, data) {
   const ctx = canvas.getContext('2d');
   const [sphere,drone,camera,play,edit,code,graph,mark]=data;
-  const timeline=[code,graph,sphere,drone,camera,play,edit,mark];
+  const timeline=[sphere,code,graph,drone,camera,play,edit,mark];
   const last = timeline.length-1;
   return {
     resize(w) {canvas.width=canvas.height=w;},
@@ -114,7 +114,7 @@ function flat(canvas, data) {
       ctx.clearRect(0,0,w,w);
       const from=Math.floor(progress), to=Math.min(last,from+1), u=progress-from;
       const a=timeline[from], b=timeline[to];
-      const rot=(.17+.51*Math.max(0,1-Math.abs(progress-2)))*Math.sin(time*.32);
+      const rot=(.17+.51*Math.max(0,1-progress))*Math.sin(time*.32);
       const cos=Math.cos(rot),sin=Math.sin(rot);
       const wave=Math.sin(u*Math.PI);
       for(let i=0;i<a.length;i+=3) {
