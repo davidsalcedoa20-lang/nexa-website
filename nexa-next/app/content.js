@@ -54,6 +54,10 @@ export const projects = [
     name: 'AURELIA', image: 'aurelia', type: 'Óptica', feature: 'Montaje interactivo',
     text: 'Descubre cómo se ensamblan las gafas de carey y metal, desde las primeras piezas hasta la montura dentro del estuche.',
   },
+  {
+    name: 'Dra. Erika Cárdenas', image: 'erika-cardenas', type: 'Odontología estética', feature: 'Partículas 3D',
+    text: 'Un diente de partículas doradas se transforma en un implante y luego en una sonrisa. Explora la galería de diseño de sonrisa y solicita una cita por WhatsApp en Cúcuta o Pamplona.',
+  },
 ].map(project => ({ ...project, url: '/demos/' + project.image + '/' }));
 
 export const marketing = [

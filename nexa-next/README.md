@@ -22,7 +22,7 @@ La sección Desarrollo web presenta sitios, tiendas en línea y aplicaciones mó
 
 El selector «3D / Índice» conserva el filtro y la selección al cambiar de vista. El [Índice de Orbit](https://www.nexaorigin.com/demos/orbit/) inspira la distribución de las portadas, con tres columnas en computador, dos en tableta y una en celular. En dispositivos sin WebGL 2 se abre directamente el Índice.
 
-El portafolio incluye Majesté Parfums, Clarena, ATLAS, USTA, Orbit, PureSmile y AURELIA. «Ver demo» abre cada sitio en una pestaña nueva, bajo `/demos/<plantilla>/`. El visitante puede consultar a Nexa por WhatsApp con el nombre y el enlace de la plantilla. Las demos públicas funcionan independientemente de los proyectos originales.
+El portafolio incluye Majesté Parfums, Clarena, ATLAS, USTA, Orbit, PureSmile, AURELIA y la [Dra. Erika Cárdenas](https://www.nexaorigin.com/demos/erika-cardenas/). «Ver demo» abre cada sitio en una pestaña nueva, bajo `/demos/<plantilla>/`. El visitante puede consultar a Nexa por WhatsApp con el nombre y el enlace de la plantilla. Las demos públicas funcionan independientemente de los proyectos originales.
 
 ## Portafolio audiovisual
 
@@ -40,6 +40,8 @@ Las cuatro piezas son fragmentos de 16 segundos de Nexa. Para reemplazar una, ac
 4. Ejecuta la importación y comprueba la búsqueda, la ficha, «Ver demo» y el mensaje de WhatsApp en una ventana privada.
 
 ## Agenda y reseñas de las plantillas de servicios
+
+La página de la Dra. Erika Cárdenas conserva su propio calendario y los enlaces a Google Maps de ambas sedes. «Consultar por WhatsApp» prepara la solicitud para el consultorio elegido. El visitante decide si la envía y la sede confirma la disponibilidad. «Quiero una página como esta» dirige las cotizaciones a Nexa.
 
 Clarena, ATLAS, PureSmile y USTA incluyen una agenda al final de cada demo. El botón de reserva conserva el servicio o el especialista. El calendario ofrece horas de ejemplo durante los próximos 180 días, según la hora local del visitante. El archivo ICS crea un recordatorio tentativo de 30 minutos. La demo no guarda datos personales, envía solicitudes ni confirma citas.
 

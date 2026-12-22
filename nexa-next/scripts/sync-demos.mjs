@@ -7,7 +7,7 @@ const [source, selected] = process.argv.slice(2);
 const targets = projects.filter(p => !selected || p.image === selected);
 if (!source || !targets.length) throw Error('Uso: node scripts/sync-demos.mjs <carpeta de exportaciones> [plantilla]');
 const output = resolve(import.meta.dirname, '../public/demos');
-const allowed = new Set(['.html', '.js', '.css', '.webp', '.png', '.ttf', '.woff', '.woff2', '.txt']);
+const allowed = new Set(['.html', '.js', '.css', '.webp', '.png', '.jpg', '.ttf', '.woff', '.woff2', '.txt']);
 // Use the source template's service names and selection instead of copying
 // its catalog into a second calendar. Keep the old dialog as a fallback.
 const appointments = {
