@@ -1,106 +1,147 @@
 <!doctype html>
 <html lang="es-CO">
 <head>
-<base href="/demos/erika-cardenas/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fffdf8">
-<title>Dra. Erika Cárdenas · Diseño de sonrisa en Cúcuta y Pamplona</title>
-<meta name="description" content="Conoce a la Dra. Erika Cárdenas, odontóloga enfocada en diseño de sonrisa y armonización orofacial. Consulta sus servicios y solicita una valoración en Cúcuta o Pamplona.">
-<link rel="preload" href="cormorant-garamond.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="italic.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Ctext x='6' y='44' fill='%23ae7625' font-size='49' font-family='serif'%3EE%3C/text%3E%3C/svg%3E">
-
-<meta name="robots" content="noindex">
-<meta property="og:title" content="Dra. Erika Cárdenas · Portafolio de Nexa">
-<meta property="og:description" content="Un diente de partículas doradas se transforma en un implante y luego en una sonrisa. Explora la galería de diseño de sonrisa y solicita una cita por WhatsApp en Cúcuta o Pamplona.">
-<meta property="og:image" content="https://www.nexaorigin.com/catalogo/erika-cardenas.webp">
-<link rel="stylesheet" href="/demos/nexa.css">
-</head>
-<body>
-<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-
-<symbol id="cal" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 14h.3m3.7 0h.3m3.7 0h.3M8 17.5h.3m3.7 0h.3"/></g></symbol>
-</svg>
+<title>Dra. Erika Cárdenas · Diseñadora de sonrisa</title>
+<meta name="description" content="Conoce a la Dra. Erika Cárdenas. Diseño de sonrisa, carillas estéticas y odontología integral en Cúcuta y Pamplona.">
+<meta name="theme-color" content="#fffdf9">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="erika.webp" as="image">
+<link rel="preload" href="erika-silueta.webp" as="image">
+<link rel="icon" href="simbolo.webp">
+<link rel="stylesheet" href="style.css?v=11">
+<meta name="google-maps-browser-key" content="">
+</head><body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="cal" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 14h.3m3.7 0h.3m3.7 0h.3M8 17.5h.3m3.7 0h.3"/></g></symbol></svg>
 <header>
-<a class="logo" href="#inicio"><span class="signature" aria-hidden="true"></span>Erika Cárdenas</a>
-<nav id="links"><a href="#clinica">Sobre mí</a><a href="#tratamientos">Tratamientos</a><a href="#sonrisas">Sonrisas</a></nav>
+<a class="logo" href="#inicio" aria-label="Erika Cárdenas, inicio"><img src="simbolo.webp" alt=""><img src="marca.webp" alt="Erika Cárdenas · Diseñadora de sonrisa"></a>
+<nav id="links"><a href="#clinica">Sobre mí</a><a href="#tratamientos">Tratamientos</a><a href="#sonrisas">Sonrisas</a><a href="#reviews">Sedes</a></nav>
 <a class="gold small" href="#agenda">Agendar cita</a>
 <button id="toggle" aria-label="Menú" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
 </header>
-<main>
-<div id="inicio">
-<div class="stage">
-<div class="aura"></div><div class="shadow"></div>
-<canvas id="cloud" aria-hidden="true"></canvas>
-<div class="intro">
-<section><div class="eyebrow">Odontología estética</div><h1>Tu sonrisa,<br><em>a tu medida.</em></h1>
-<p>Diseño de sonrisa y armonización orofacial en Cúcuta y Pamplona.</p>
-<a class="gold" href="#agenda"><svg><use href="#cal"/></svg>Agendar valoración</a></section>
-<section inert><div class="eyebrow">Implantes dentales</div><h2>De la raíz<br><em>a la corona.</em></h2><p>Explora cómo encajan el implante, el pilar y la corona en una sola pieza.</p>
-<button class="gold" id="split" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>Separar piezas</span></button></section>
-<section inert><div class="eyebrow">Diseño de sonrisa</div><h2>La armonía<br><em>de tu gesto.</em></h2><p>Estudiamos la forma de tus dientes y la curva de tus labios al sonreír.</p><a class="gold" href="#tratamientos">Ver tratamientos</a></section>
+<main id="inicio">
+<canvas id="passage" aria-hidden="true"></canvas>
+<div id="recorrido"><div class="stage">
+<div class="shadow"></div><canvas id="cloud" aria-hidden="true"></canvas>
+<section class="cover">
+<div class="portrait"><img src="erika.webp" width="1700" height="2550" fetchpriority="high" alt="Dra. Erika Cárdenas en bata blanca"></div>
+<div class="opening">
+<div class="eyebrow">Dra. Erika Cárdenas</div>
+<h1>Si tú no sonríes,<br><em>los demás tampoco.</em></h1>
+<p>Soy Erika, diseñadora de sonrisa.<br>Te espero en Cúcuta y Pamplona.</p>
+<a class="gold" href="#agenda"><svg><use href="#cal"/></svg>Agenda tu valoración</a>
 </div>
-<div class="controls"><button id="explore" aria-label="Avanzar en el recorrido"><span class="mouse"></span><span>Desliza para explorar</span></button>
-<div class="scenes"><span id="label">Diente natural</span><div role="group" aria-label="Escenas de partículas">
-<button aria-label="Diente natural" aria-pressed="true"></button><button aria-label="Implante y corona" aria-pressed="false"></button><button aria-label="Diseño de sonrisa" aria-pressed="false"></button></div></div>
-</div>
-</div>
-</div>
-<section id="clinica" class="pair">
-<div class="photo" role="img" aria-label="Dra. Erika Cárdenas con bata blanca"></div>
-<div><div class="eyebrow">Tu odontóloga</div><h2>Dra. Erika <em>Cárdenas</em></h2>
-<p>Estudié odontología en la Universidad Antonio Nariño de Cúcuta, mi ciudad natal. Me dedico al diseño de sonrisa y a la armonización orofacial.</p>
-<p>Abrí mi primer consultorio en Pamplona y después llegué a Cúcuta. Llevo más de diez años acompañando a mis pacientes, especialmente a quienes llegan con miedo a la consulta.</p>
-<a class="line" href="#proceso">Conoce mi enfoque</a></div></section>
-<section id="tratamientos" class="pair">
-<div><div class="eyebrow">Tratamientos</div><h2>El arte de<br><em>sonreír.</em></h2></div>
-<div>
-<details open><summary>Diseño de sonrisa</summary><p>Conversamos sobre lo que quieres cambiar y estudiamos cómo se ven y cómo funcionan tus dientes al sonreír y al morder.</p></details>
-<details><summary>Armonización orofacial</summary><p>Observamos cómo se relacionan tu sonrisa, tus labios y los rasgos de tu rostro para definir contigo el objetivo de la consulta.</p></details>
-<details><summary>Odontología general</summary><p>Atención de primera consulta, limpiezas y restauraciones dentales. Te orientamos sobre cómo cuidar tus dientes y encías en casa.</p></details>
-<details><summary>Odontopediatría</summary><p>Atendemos a niñas y niños en consultas generales y especializadas de salud oral.</p></details>
-<details><summary>Odontología especializada</summary><p>Ofrecemos ortodoncia, periodoncia, tratamientos de conducto, rehabilitación con coronas de resina o cerámica, implantes y extracciones dentales.</p><button class="line" id="return">Explorar el implante</button></details>
-</div>
+<button class="down" data-go="0"><span class="mouse"></span>Descubre mi trabajo</button>
 </section>
-<section id="proceso"><h2>Así diseñamos <em>tu sonrisa</em></h2><div class="three">
-<article><h3>Valoración</h3><p>Te escuchamos y examinamos tu sonrisa y tu mordida.</p></article>
-<article><h3>Diseño</h3><p>Definimos contigo qué te gustaría cambiar y qué prefieres conservar.</p></article>
-<article><h3>Tratamiento</h3><p>Acordamos las etapas de tu plan y las visitas de seguimiento.</p></article>
-</div></section>
-<section id="sonrisas"><h2>Galería de <em>sonrisas</em></h2><div class="three">
-<button class="photo" aria-label="Ampliar fotografía de mujer sonriente"><img src="sonrisa-13.jpg" alt="" loading="lazy"></button>
-<button class="photo" aria-label="Ampliar fotografía de hombre sonriente"><img src="sonrisa-2.jpg" alt="" loading="lazy"></button>
-<button class="photo" aria-label="Ampliar fotografía de mujer con gafas"><img src="sonrisa-14.jpg" alt="" loading="lazy"></button>
-</div><button class="line" id="allPhotos">Ver las 14 fotografías</button></section>
-<section id="agenda"><h2>Agenda <em>tu valoración</em></h2>
-<div class="pair">
-<div><div class="month"><button aria-label="Mes anterior" id="prev">‹</button><h3 id="month"></h3><button aria-label="Mes siguiente" id="next">›</button></div><div class="grid" id="days"></div></div>
-<div><div class="fields"><label>Consultorio<select id="branch"><option value="573115288147">Cúcuta</option><option value="573184609080">Pamplona</option></select></label>
-<label>Tratamiento<select id="service"><option>Diseño de sonrisa</option><option>Armonización orofacial</option><option>Odontología general</option><option>Odontopediatría</option><option>Ortodoncia</option><option>Periodoncia</option><option>Endodoncia</option><option>Rehabilitación dental</option><option>Implantes dentales</option><option>Exodoncias</option></select></label></div>
-<div>Hora de preferencia</div><div id="hours"><button>9:00 a. m.</button><button>10:30 a. m.</button><button>2:00 p. m.</button><button>4:00 p. m.</button></div>
-<button class="gold" id="book">Revisar cita</button>
-<small>La sede confirma la fecha y la hora por WhatsApp.</small></div>
-</div></section>
-<section id="reviews"><h2>Reseñas de <em>Google</em></h2><small>Elige el consultorio para ver su ubicación y consultar las opiniones en Google Maps.</small>
-<div class="pair">
-<div><h3>Cúcuta</h3><p>Calle 17 #2E-14, barrio Los Caobos<br><a href="tel:+573115288147">+57 311 528 8147</a></p>
-<a class="line" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/maps?q=Erika%20Cardenas%20Dentista%20C%C3%BAcuta%20Colombia">Ver en Google Maps</a><a class="line" href="https://storage.net-fs.com/hosting/8112653/4/" target="_blank" rel="noopener noreferrer">Recorrido virtual</a></div>
-<div><h3>Pamplona</h3><p>Centro Comercial El Recreo, calle 9 #5-55, local 105<br><a href="tel:+573184609080">+57 318 460 9080</a></p>
-<a class="line" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/maps?q=Erika%20Cardenas%20Dentista%20Pamplona%20Colombia">Ver en Google Maps</a><a class="line" href="https://www.worldplaces360.com/oderikacardenaspamplona/" target="_blank" rel="noopener noreferrer">Recorrido virtual</a></div></div></section>
-</main>
-<footer><a class="logo" href="#inicio"><span class="signature" aria-hidden="true"></span>Erika Cárdenas</a><a href="https://www.instagram.com/od.erikacardenas" target="_blank" rel="noopener noreferrer">Instagram</a><a href="#inicio">Volver al inicio</a></footer>
-<dialog id="viewer" aria-label="Galería de sonrisas"><img class="photo" alt=""><span aria-live="polite" id="photoIndex"></span><button class="close" aria-label="Cerrar">×</button><button class="back" aria-label="Imagen anterior">‹</button><button class="forward" aria-label="Imagen siguiente">›</button></dialog>
-<dialog id="booking"><button class="close" aria-label="Cerrar">×</button><div class="eyebrow">Solicitud de cita</div><h3>Tu valoración</h3><p></p><small>Envía tu solicitud por WhatsApp y espera la confirmación del consultorio.</small><a class="gold" id="whatsapp" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a><button class="line closeBook">Volver al calendario</button></dialog>
-<script src="app.js"></script><script src="model.js"></script><script src="particles.js"></script>
+<div class="intro" inert>
+<section><div class="eyebrow">La primera consulta</div><h2>¿Qué te gustaría<br><em>cambiar?</em></h2>
+<p>A veces tienes claro qué diente te incomoda. Otras veces solo sabes que algo no te convence. Empecemos por ahí.</p>
+<a class="gold" href="#agenda">Agenda tu valoración</a></section>
+<section inert><div class="eyebrow">Diseño de sonrisa</div><h2>¿Y qué quieres<br><em>conservar?</em></h2><p>Cuando te mires al espejo, quiero que sigas viendo tu sonrisa. Cuéntame qué te gusta de ella antes de elegir la forma y el color.</p>
+<button class="gold" data-go="2">Ver las carillas</button></section>
+<section inert><div class="eyebrow">Carillas estéticas</div><h2>De cerca,<br><em>diente a diente.</em></h2><p>Mira cómo cada carilla sigue el contorno de un diente. En consulta podemos hablar del cambio que buscas y de las opciones que tienes.</p>
+<button class="gold" id="join" aria-pressed="false">Encajar carillas</button></section>
+<section inert><div class="eyebrow">Calzas y restauraciones</div><h2>Recuperar<br><em>su forma.</em></h2><p>Si se te partió un pedacito de un diente, quiero ver dónde fue y cómo muerdes. Así podemos decidir cómo recuperar su forma.</p><button class="gold" id="restore" aria-pressed="false">Ver reconstrucción</button></section>
+<section inert id="bio"><div class="eyebrow">Sobre mí</div><h2>Hola, soy<br><em>Erika Cárdenas.</em></h2>
+<p>Nací en Cúcuta y estudié odontología en la Universidad Antonio Nariño. Abrí mi primer consultorio en Pamplona. Hoy, después de más de diez años, te recibo en las dos ciudades.</p>
+<a class="gold" href="#tratamientos">Conoce mis servicios</a></section>
+<section inert><div class="eyebrow">Mis pacientes</div><h2>Una sonrisa<br><em>en movimiento.</em></h2><p>Una foto cuenta una parte de la historia. Me gusta ver también cómo sonríes cuando hablas o te ríes a carcajadas.</p>
+<a class="gold" href="#sonrisas">Ver la galería</a></section>
+</div>
+<div class="controls" inert><button class="down" id="explore" aria-label="Avanzar en el recorrido"><span class="mouse"></span><span>Sigue explorando</span></button>
+<div class="scenes"><span id="label">Diente natural</span><div role="group" aria-label="Escenas de partículas">
+<button aria-label="Diente natural" aria-pressed="true"></button><button aria-label="Dentadura" aria-pressed="false"></button><button aria-label="Carillas" aria-pressed="false"></button><button aria-label="Restauración" aria-pressed="false"></button><button aria-label="Sobre mí" aria-pressed="false"></button><button aria-label="Sonrisa" aria-pressed="false"></button>
+</div></div></div></div></div>
+<section id="sonrisas"><div class="eyebrow">Galería</div><h2>Sonrisas de <em>mis pacientes</em></h2>
+<div class="orbit" role="region" aria-label="Carrusel de pacientes">
+<canvas id="halo" aria-hidden="true"></canvas><div class="photos">
+<button class="photo" aria-label="Ampliar retrato de paciente con chaqueta amarilla"><img src="galeria-3.webp" alt="" loading="lazy"></button>
+<button class="photo video" aria-label="Reproducir video de una sonrisa"><video muted playsinline preload="none" poster="sonrisa-video.jpg" src="sonrisa.mp4"></video><span class="play">▶</span></button>
+<button class="photo" aria-label="Ampliar retrato de paciente con gorra"><img src="galeria-1.webp" alt="" loading="lazy"></button>
+<button class="photo" aria-label="Ampliar retrato espontáneo de paciente"><img src="galeria-2.webp" alt="" loading="lazy"></button>
+</div><canvas id="thread" aria-hidden="true"></canvas></div>
+<div class="turns"><button aria-label="Paciente anterior">‹</button><div id="pages"></div><button aria-label="Paciente siguiente">›</button></div>
+</section>
+<section id="tratamientos" aria-labelledby="service-title">
+<h2 id="service-title">¿Por dónde <em>empezamos?</em></h2>
+<div id="services">
+<button type="button" class="treatment" aria-haspopup="dialog" aria-controls="treatment-info"><span class="sculpture" aria-hidden="true"></span><span class="service-name"><span>Diseño de </span><span>sonrisa</span></span><span class="tip" aria-hidden="true"></span></button>
+<button type="button" class="treatment" aria-haspopup="dialog" aria-controls="treatment-info"><span class="sculpture" aria-hidden="true"></span><span class="service-name"><span>Carillas </span><span>estéticas</span></span><span class="tip" aria-hidden="true"></span></button>
+<button type="button" class="treatment" aria-haspopup="dialog" aria-controls="treatment-info"><span class="sculpture" aria-hidden="true"></span><span class="service-name"><span>Prótesis </span><span>dentales</span></span><span class="tip" aria-hidden="true"></span></button>
+<button type="button" class="treatment" aria-haspopup="dialog" aria-controls="treatment-info"><span class="sculpture" aria-hidden="true"></span><span class="service-name"><span>Calzas y </span><span>restauraciones</span></span><span class="tip" aria-hidden="true"></span></button>
+<button type="button" class="treatment" aria-haspopup="dialog" aria-controls="treatment-info"><span class="sculpture" aria-hidden="true"></span><span class="service-name"><span>Rehabilitación </span><span>dental</span></span><span class="tip" aria-hidden="true"></span></button>
+<button type="button" class="treatment" aria-haspopup="dialog" aria-controls="treatment-info"><span class="sculpture" aria-hidden="true"></span><span class="service-name"><span>Odontología </span><span>integral</span></span><span class="tip" aria-hidden="true"></span></button>
+</div>
+<canvas id="service-flow" aria-hidden="true"></canvas>
+<p class="general">¿No sabes cuál elegir? <a href="#agenda" class="line">Pide una valoración</a></p>
+</section>
+<section id="agenda" aria-labelledby="schedule-title">
+<div class="appointment">
+<h2 id="schedule-title">Agenda tu <em>valoración</em></h2>
+<div class="calendar-space">
+<canvas id="calendar-back" aria-hidden="true"></canvas>
+<div class="calendar-card">
+<div class="month"><button aria-label="Mes anterior" id="prev"></button><h3 id="month" aria-live="polite"></h3><button aria-label="Mes siguiente" id="next"></button></div>
+<div class="grid" id="days" role="group" aria-labelledby="month"></div>
+</div>
+<canvas id="calendar-front" aria-hidden="true"></canvas>
+</div>
+<div class="preferences">
+<div id="branches" role="group" aria-label="Consultorio">
+<button aria-pressed="true" data-phone="573115288147">Cúcuta</button>
+<button aria-pressed="false" data-phone="573184609080">Pamplona</button></div>
+<select id="service" aria-label="Tratamiento"><option>Valoración general</option></select>
+<div id="hours" role="group" aria-label="Hora de preferencia"><button>9:00</button><button>10:30</button><button>14:00</button><button>16:00</button></div>
+<button class="gold" id="book">Revisar solicitud<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+<small>La sede confirma la fecha y la hora por WhatsApp.</small>
+</div></div></section>
 
-<a id="nexa-demo" lang="es" data-demo="erika-cardenas" href="https://wa.me/573132932194?text=Hola%2C%20Nexa.%20Quiero%20una%20p%C3%A1gina%20como%20esta%20(Dra.%20Erika%20C%C3%A1rdenas).%20%C2%BFMe%20pueden%20cotizar%20el%20desarrollo%3F%0Ahttps%3A%2F%2Fwww.nexaorigin.com%2Fdemos%2Ferika-cardenas%2F" target="_blank" rel="noopener noreferrer"
-  aria-label="Quiero una página como esta. Consultar a Nexa por WhatsApp sobre Dra. Erika Cárdenas en otra pestaña">
-  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
-    <path d="M3.7 17.1a9.5 9.5 0 1 1 3.4 3.2l-5 1.5z"/>
-    <path fill="currentColor" stroke="none" d="M8.4 6.9c.3-.1.7 0 .9.4l1 2.3c.1.4-.2.8-.9 1.5.8 1.6 2 2.8 3.8 3.5l1.1-1.3c.2-.2.5-.2.8-.1l2.1 1c.4.2.4.5.3 1-.2 1.4-1.8 2.4-3.3 2-4.4-1.2-7.5-4.9-7.7-7.6-.1-1.1.9-2.7 1.9-2.7"/>
-  </svg>
-  <span>Quiero una página como esta</span>
-</a>
-</body></html>
+<section id="reviews" aria-labelledby="reviews-title">
+<h2 id="reviews-title">Reseñas de <em>Google</em></h2>
+<div class="review-picker" role="group" aria-label="Sede de las reseñas">
+<button aria-pressed="true">Cúcuta</button><button aria-pressed="false">Pamplona</button>
+</div>
+<div class="reviews-stage">
+<div class="score-side">
+<div id="rating-art"><canvas aria-hidden="true"></canvas><strong id="average"></strong><canvas aria-hidden="true"></canvas></div>
+<a id="review-total" target="_blank" rel="noopener noreferrer"><span></span> · <span class="maps-credit" translate="no">Google Maps</span></a>
+<small id="review-source"></small>
+</div>
+<div class="reviews-side">
+<div class="testimony" aria-live="polite" aria-atomic="true" aria-roledescription="carrusel" role="region" aria-label="Opiniones de pacientes">
+<canvas id="quote-art" aria-hidden="true"></canvas>
+<div class="opinion">
+<blockquote></blockquote>
+<div class="signature"><span class="initial" aria-hidden="true"></span><div><a class="author" target="_blank" rel="noopener noreferrer"></a><small class="posted"></small></div></div>
+<a class="review-link" target="_blank" rel="noopener noreferrer">Ver en <span class="maps-credit" translate="no">Google Maps</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"/></svg></a>
+</div></div>
+<div class="opinion-controls"><button aria-label="Reseña anterior"></button><div class="indices"></div><button aria-label="Reseña siguiente"></button></div>
+</div></div>
+<a id="write-review" class="gold" target="_blank" rel="noopener noreferrer">Escribir una reseña</a>
+<div class="locations"><article data-count="86" data-rating="5.0" data-write="https://search.google.com/local/writereview?placeid=ChIJJz6HzhNFZo4RHz1T0HvPIKU">
+<h3>Cúcuta</h3><template><q>…me encantó mi diseño de sonrisa y si me preguntan la volvería a elegir una y mil veces más…</q><cite>Ximena</cite></template><p>Calle 17 #2E-14, barrio Los Caobos<br><a href="tel:+573115288147">+57 311 528 8147</a></p>
+<a class="line" href="https://www.google.com/maps/search/?api=1&amp;query=Odont%C3%B3loga+Erika+Cardenas+Dentista+C%C3%BAcuta+Colombia&amp;query_place_id=ChIJJz6HzhNFZo4RHz1T0HvPIKU&amp;hl=es" target="_blank" rel="noopener noreferrer">Ver en Google Maps</a> <a class="line" target="_blank" rel="noopener noreferrer" href="https://storage.net-fs.com/hosting/8112653/4/">Recorrido virtual</a>
+</article>
+<article data-count="34" data-rating="5.0" data-write="https://search.google.com/local/writereview?placeid=ChIJKZnZOpCBaI4RisbbPuciRMk">
+<h3>Pamplona</h3><template><q>Quiero expresar mi agradecimiento y admiración por la doctora Erika Cárdenas, una excelente profesional…</q><cite>Tatiana Rodríguez</cite></template><p>Centro Comercial El Recreo, calle 9 #5-55, local 105<br><a href="tel:+573184609080">+57 318 460 9080</a></p>
+<a class="line" href="https://www.google.com/maps/search/?api=1&amp;query=Odont%C3%B3loga+Erika+Cardenas+Dentista+Pamplona+Colombia&amp;query_place_id=ChIJKZnZOpCBaI4RisbbPuciRMk&amp;hl=es" target="_blank" rel="noopener noreferrer">Ver en Google Maps</a> <a class="line" target="_blank" rel="noopener noreferrer" href="https://www.worldplaces360.com/oderikacardenaspamplona/">Recorrido virtual</a>
+</article></div></section>
+</main>
+<footer><a href="#inicio" aria-label="Volver al inicio"><img src="sello.webp" alt="Erika Cárdenas" loading="lazy"></a><a href="https://www.instagram.com/od.erikacardenas" target="_blank" rel="noopener noreferrer">Instagram</a><a href="#inicio">Volver al inicio</a></footer>
+<dialog id="treatment-info" aria-labelledby="treatment-name">
+<button class="close" aria-label="Cerrar">×</button>
+<canvas class="sculpture" aria-hidden="true"></canvas>
+<h3 id="treatment-name"></h3>
+<div class="description" hidden><p>¿Hay algo que te incomoda en las fotos? Tráeme una en la que se note. La miramos y conversamos sobre lo que te gustaría cambiar.</p></div>
+<div class="description" hidden><p>Si estás pensando en carillas, cuéntame qué forma o tono tienes en mente. Revisamos tus dientes y te explico qué implicaría en tu caso.</p><button class="line" data-go="2">Explorar las carillas</button></div>
+<div class="description" hidden><p>Si te faltan dientes o tu prótesis te molesta, dime en qué momento lo notas más. ¿Al comer, al hablar o al sonreír?</p></div>
+<div class="description" hidden><p>Revisamos el diente que te preocupa y las calzas que ya tienes. Te muestro lo que encuentro y te explico qué se puede reparar.</p><button class="line" data-go="3">Ver la reconstrucción</button></div>
+<div class="description" hidden><p>Si tienes varias cosas pendientes, las revisamos en una misma consulta para decidir qué atender primero y qué puede esperar.</p></div>
+<div class="description" hidden><p>Puedes venir a revisión aunque nada te duela. Hablamos de tus hábitos, de lo que te preocupa y de cómo cuidar tu boca en casa.</p></div>
+<a href="#agenda" class="gold">Agendar valoración</a></dialog>
+<dialog id="viewer" aria-label="Galería de sonrisas"><div id="media"></div><span aria-live="polite" id="photoIndex"></span><button class="close" aria-label="Cerrar">×</button><button class="back" aria-label="Imagen anterior">‹</button><button class="forward" aria-label="Imagen siguiente">›</button></dialog>
+<dialog id="booking"><button class="close" aria-label="Cerrar">×</button><div class="eyebrow">Solicitud de cita</div><h3>Tu valoración</h3><p></p><small>Envía tu solicitud por WhatsApp y espera la confirmación del consultorio.</small><a class="gold" id="whatsapp" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a><button class="line closeBook">Volver al calendario</button></dialog>
+<script src="app.js?v=9"></script><script src="model.js?v=3"></script>
+<script src="flow.js?v=11"></script><script src="orbit.js?v=11"></script><script src="particles.js?v=11"></script><script src="service-points.js"></script><script src="treatments.js?v=11"></script><script src="calendar-orbit.js?v=11"></script><script src="reviews.js?v=11"></script><script src="passage.js?v=11"></script></body></html>

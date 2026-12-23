@@ -56,7 +56,7 @@ export const projects = [
   },
   {
     name: 'Dra. Erika Cárdenas', image: 'erika-cardenas', type: 'Odontología estética', feature: 'Partículas 3D',
-    text: 'Un diente de partículas doradas se transforma en un implante y luego en una sonrisa. Explora la galería de diseño de sonrisa y solicita una cita por WhatsApp en Cúcuta o Pamplona.',
+    text: 'Las partículas doradas reaccionan al cursor y se transforman en dientes, carillas y sonrisas. Conoce a la Dra. Erika Cárdenas, explora sus tratamientos y solicita una cita en Cúcuta o Pamplona.',
   },
 ].map(project => ({ ...project, url: '/demos/' + project.image + '/' }));
 
