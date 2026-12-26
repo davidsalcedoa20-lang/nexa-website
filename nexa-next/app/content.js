@@ -58,6 +58,10 @@ export const projects = [
     name: 'Dra. Erika Cárdenas', image: 'erika-cardenas', type: 'Odontología estética', feature: 'Partículas 3D',
     text: 'Las partículas doradas reaccionan al cursor y se transforman en dientes, carillas y sonrisas. Conoce a la Dra. Erika Cárdenas, explora sus tratamientos y solicita una cita en Cúcuta o Pamplona.',
   },
+  {
+    name: 'JAA AutoNation', image: 'jaa-autonation', type: 'Concesionario de carros usados', feature: 'Recorrido 3D',
+    text: 'Gira el auto 360°, abre la puerta y entra a la cabina. Explora los vehículos usados en Orlando, compara precios y millas, y consulta la disponibilidad por WhatsApp.',
+  },
 ].map(project => ({ ...project, url: '/demos/' + project.image + '/' }));
 
 export const marketing = [
